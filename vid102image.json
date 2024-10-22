@@ -1,0 +1,14 @@
+{
+	"imageStyle":	1,
+	"lowlightMode":	"only night",
+	"sceneMode":	"indoor",
+	"manualSharpness":	{
+		"sharpnessLevel":	5
+	},
+	"denoise3d":	{
+		"denoise3dStrength":	3
+	},
+	"WDR":	{
+		"WDRStrength":	1
+	}
+}
