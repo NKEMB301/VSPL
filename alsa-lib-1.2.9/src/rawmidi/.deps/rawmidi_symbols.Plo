@@ -1,0 +1,4 @@
+rawmidi_symbols.lo: rawmidi_symbols.c \
+ /home/vmukti/Toolchain/sv822_820-v1.0/toolchain/gcc-linaro-7.5.0-2019.12-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/libc/usr/include/stdc-predef.h
+
+/home/vmukti/Toolchain/sv822_820-v1.0/toolchain/gcc-linaro-7.5.0-2019.12-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/libc/usr/include/stdc-predef.h:

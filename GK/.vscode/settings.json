@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "string.h": "c",
+        "stdlib.h": "c",
+        "netdb.h": "c",
+        "statvfs.h": "c",
+        "types.h": "c",
+        "n_https.h": "c"
+    }
+}

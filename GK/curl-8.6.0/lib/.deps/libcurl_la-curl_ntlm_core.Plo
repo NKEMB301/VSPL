@@ -1,0 +1,388 @@
+libcurl_la-curl_ntlm_core.lo: curl_ntlm_core.c curl_setup.h curl_config.h \
+ ../include/curl/system.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/types.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/features.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_config.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/cdefs.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/types.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/wordsize.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/typesizes.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/time.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stddef.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/endian.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/endian.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/byteswap.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap-common.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap-16.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/select.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/select.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/sigset.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/time.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/sysmacros.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/pthreadtypes.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/socket.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/uio.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uio.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/socket.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed/limits.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed/syslimits.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/limits.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix1_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/local_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/linux/limits.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_local_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix2_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/socket_type.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/sockaddr.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/socket.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/socket.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/sockios.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/sockios.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdio.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_stdio.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/wchar.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/wchar.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdarg.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/stdio_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/assert.h \
+ curl_setup_once.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdlib.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/waitflags.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/waitstatus.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/alloca.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/string.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/xlocale.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_locale.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_clk_tck.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/linux/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/errno-base.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/stat.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/stat.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/time.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdbool.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/unistd.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix_opt.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_posix_opt.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/environments.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/confname.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/getopt.h \
+ functypes.h curl_ctype.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/opensslconf.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/configuration.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/macros.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/opensslv.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/des.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/e_os2.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/inttypes.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdint.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdint.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/md5.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ssl.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/comp.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/crypto.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/safestack.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/stack.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/types.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/cryptoerr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/symhacks.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/cryptoerr_legacy.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/core.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/comperr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/bio.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/bioerr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/x509.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/buffer.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/buffererr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/evp.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/core_dispatch.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/evperr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/params.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/bn.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/bnerr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/objects.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/obj_mac.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/asn1.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/asn1err.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/objectserr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ec.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ecerr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/rsa.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/rsaerr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dsa.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dh.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dherr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dsaerr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/sha.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/x509err.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/x509_vfy.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/lhash.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/pkcs7.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/pkcs7err.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/http.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/conf.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/conferr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/conftypes.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/pem.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/pemerr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/hmac.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/async.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/asyncerr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ct.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/cterr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/sslerr.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/sslerr_legacy.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/prov_ssl.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ssl2.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ssl3.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/tls1.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dtls1.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/srtp.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/rand.h \
+ /home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/randerr.h \
+ urldata.h cookie.h ../include/curl/curl.h ../include/curl/curlver.h \
+ ../include/curl/system.h ../include/curl/easy.h ../include/curl/multi.h \
+ ../include/curl/curl.h ../include/curl/urlapi.h \
+ ../include/curl/options.h ../include/curl/header.h \
+ ../include/curl/websockets.h ../include/curl/mprintf.h \
+ ../include/curl/typecheck-gcc.h psl.h formdata.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/netinet/in.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/in.h \
+ timeval.h timediff.h http_chunks.h dynbuf.h hostip.h hash.h llist.h \
+ curl_addrinfo.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/netdb.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/netdb.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/arpa/inet.h \
+ asyn.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/setjmp.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/setjmp.h \
+ splay.h dynhds.h mime.h imap.h pingpong.h curl_sasl.h bufref.h pop3.h \
+ smtp.h ftp.h file.h vssh/ssh.h ../lib/curl_setup.h http.h bufq.h ws.h \
+ rtsp.h smb.h mqtt.h ftplistparser.h multihandle.h conncache.h \
+ socketpair.h c-hyper.h cf-socket.h nonblock.h sockaddr.h strcase.h \
+ curl_ntlm_core.h curl_md5.h curl_hmac.h warnless.h curl_endian.h \
+ curl_des.h curl_md4.h curl_printf.h ../include/curl/mprintf.h \
+ curl_memory.h memdebug.h
+curl_setup.h:
+curl_config.h:
+../include/curl/system.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/types.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/features.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_config.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/cdefs.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/types.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/wordsize.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/typesizes.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/time.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stddef.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/endian.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/endian.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/byteswap.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap-common.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap-16.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/select.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/select.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/sigset.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/time.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/sysmacros.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/pthreadtypes.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/socket.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/uio.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uio.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/socket.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed/limits.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed/syslimits.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/limits.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix1_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/local_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/linux/limits.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_local_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix2_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/socket_type.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/sockaddr.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/socket.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/socket.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/sockios.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/sockios.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdio.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_stdio.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/wchar.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/wchar.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdarg.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/stdio_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/assert.h:
+curl_setup_once.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdlib.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/waitflags.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/waitstatus.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/alloca.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/string.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/xlocale.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_locale.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_clk_tck.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/linux/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/errno-base.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/stat.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/stat.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/time.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdbool.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/unistd.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix_opt.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_posix_opt.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/environments.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/confname.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/getopt.h:
+functypes.h:
+curl_ctype.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/opensslconf.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/configuration.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/macros.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/opensslv.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/des.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/e_os2.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/inttypes.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdint.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdint.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/md5.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ssl.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/comp.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/crypto.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/safestack.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/stack.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/types.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/cryptoerr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/symhacks.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/cryptoerr_legacy.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/core.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/comperr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/bio.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/bioerr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/x509.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/buffer.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/buffererr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/evp.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/core_dispatch.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/evperr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/params.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/bn.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/bnerr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/objects.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/obj_mac.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/asn1.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/asn1err.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/objectserr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ec.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ecerr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/rsa.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/rsaerr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dsa.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dh.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dherr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dsaerr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/sha.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/x509err.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/x509_vfy.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/lhash.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/pkcs7.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/pkcs7err.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/http.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/conf.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/conferr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/conftypes.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/pem.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/pemerr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/hmac.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/async.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/asyncerr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ct.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/cterr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/sslerr.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/sslerr_legacy.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/prov_ssl.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ssl2.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/ssl3.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/tls1.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/dtls1.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/srtp.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/rand.h:
+/home/vmukti/NEW_VCAMCLIENT/src/GK/openssl-3.1.4/build/include/openssl/randerr.h:
+urldata.h:
+cookie.h:
+../include/curl/curl.h:
+../include/curl/curlver.h:
+../include/curl/system.h:
+../include/curl/easy.h:
+../include/curl/multi.h:
+../include/curl/curl.h:
+../include/curl/urlapi.h:
+../include/curl/options.h:
+../include/curl/header.h:
+../include/curl/websockets.h:
+../include/curl/mprintf.h:
+../include/curl/typecheck-gcc.h:
+psl.h:
+formdata.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/netinet/in.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/in.h:
+timeval.h:
+timediff.h:
+http_chunks.h:
+dynbuf.h:
+hostip.h:
+hash.h:
+llist.h:
+curl_addrinfo.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/netdb.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/netdb.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/arpa/inet.h:
+asyn.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/setjmp.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/setjmp.h:
+splay.h:
+dynhds.h:
+mime.h:
+imap.h:
+pingpong.h:
+curl_sasl.h:
+bufref.h:
+pop3.h:
+smtp.h:
+ftp.h:
+file.h:
+vssh/ssh.h:
+../lib/curl_setup.h:
+http.h:
+bufq.h:
+ws.h:
+rtsp.h:
+smb.h:
+mqtt.h:
+ftplistparser.h:
+multihandle.h:
+conncache.h:
+socketpair.h:
+c-hyper.h:
+cf-socket.h:
+nonblock.h:
+sockaddr.h:
+strcase.h:
+curl_ntlm_core.h:
+curl_md5.h:
+curl_hmac.h:
+warnless.h:
+curl_endian.h:
+curl_des.h:
+curl_md4.h:
+curl_printf.h:
+../include/curl/mprintf.h:
+curl_memory.h:
+memdebug.h:

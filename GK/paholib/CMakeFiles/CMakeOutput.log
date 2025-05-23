@@ -1,0 +1,205 @@
+The system is: Linux - 6.8.0-52-generic - x86_64
+Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+Compiler: /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/arm-augentix-linux-uclibcgnueabihf-gcc 
+Build flags: 
+Id flags:  
+
+The output was:
+0
+
+
+Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "a.out"
+
+The C compiler identification is GNU, found in "/home/vmukti/NEW_VCAMCLIENT/src/GK/paho.mqtt.c/build/CMakeFiles/3.22.1/CompilerIdC/a.out"
+
+Detecting C compiler ABI info compiled with the following output:
+Change Dir: /home/vmukti/NEW_VCAMCLIENT/src/GK/paho.mqtt.c/build/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake -f Makefile cmTC_7eaea/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_7eaea.dir/build.make CMakeFiles/cmTC_7eaea.dir/build
+gmake[1]: Entering directory '/home/vmukti/NEW_VCAMCLIENT/src/GK/paho.mqtt.c/build/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/arm-augentix-linux-uclibcgnueabihf-gcc   -v -o CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.22/Modules/CMakeCCompilerABI.c
+Using built-in specs.
+COLLECT_GCC=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/arm-augentix-linux-uclibcgnueabihf-gcc
+Target: arm-augentix-linux-uclibcgnueabihf
+Configured with: /local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/src/gcc/configure --build=x86_64-build_pc-linux-gnu --host=x86_64-build_pc-linux-gnu --target=arm-augentix-linux-uclibcgnueabihf --prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf --exec_prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf --with-sysroot=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot --enable-languages=c,c++ --with-cpu=cortex-a7 --with-fpu=neon-vfpv4 --with-float=hard --with-pkgversion='crosstool-NG 1.25.0' --enable-__cxa_atexit --disable-libmudflap --disable-libgomp --disable-libssp --disable-libquadmath --disable-libquadmath-support --disable-libsanitizer --disable-libmpx --disable-libstdcxx-verbose --with-gmp=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-mpfr=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-mpc=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-isl=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --disable-lto --without-zstd --enable-threads=posix --enable-target-optspace --disable-plugin --disable-nls --disable-multilib --with-local-prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot --enable-long-long --with-mode=thumb
+Thread model: posix
+Supported LTO compression algorithms: zlib
+gcc version 10.3.0 (crosstool-NG 1.25.0) 
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o' '-c' '-mcpu=cortex-a7' '-mfloat-abi=hard' '-mfpu=neon-vfpv4' '-mthumb' '-mtls-dialect=gnu' '-march=armv7ve+simd'
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/cc1 -quiet -v -iprefix /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/ -isysroot /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot /usr/share/cmake-3.22/Modules/CMakeCCompilerABI.c -quiet -dumpbase CMakeCCompilerABI.c -mcpu=cortex-a7 -mfloat-abi=hard -mfpu=neon-vfpv4 -mthumb -mtls-dialect=gnu -march=armv7ve+simd -auxbase-strip CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o -version -o /tmp/cc2s09tp.s
+GNU C17 (crosstool-NG 1.25.0) version 10.3.0 (arm-augentix-linux-uclibcgnueabihf)
+	compiled by GNU C version 5.4.0 20160609, GMP version 6.2.1, MPFR version 4.1.0, MPC version 1.2.1, isl version isl-0.24-GMP
+
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+ignoring duplicate directory "/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/../../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include"
+ignoring nonexistent directory "/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/include"
+ignoring duplicate directory "/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/../../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed"
+ignoring duplicate directory "/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/../../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/include"
+#include "..." search starts here:
+#include <...> search starts here:
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/include
+ .
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/include
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include
+End of search list.
+GNU C17 (crosstool-NG 1.25.0) version 10.3.0 (arm-augentix-linux-uclibcgnueabihf)
+	compiled by GNU C version 5.4.0 20160609, GMP version 6.2.1, MPFR version 4.1.0, MPC version 1.2.1, isl version isl-0.24-GMP
+
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+Compiler executable checksum: a8b7bf1dc159fd947df712d679910a59
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o' '-c' '-mcpu=cortex-a7' '-mfloat-abi=hard' '-mfpu=neon-vfpv4' '-mthumb' '-mtls-dialect=gnu' '-march=armv7ve+simd'
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/bin/as -v -march=armv7ve -mfloat-abi=hard -mfpu=neon-vfpv4 -meabi=5 -o CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o /tmp/cc2s09tp.s
+GNU assembler version 2.38 (arm-augentix-linux-uclibcgnueabihf) using BFD version (crosstool-NG 1.25.0) 2.38
+COMPILER_PATH=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/bin/
+LIBRARY_PATH=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/lib/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/lib/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o' '-c' '-mcpu=cortex-a7' '-mfloat-abi=hard' '-mfpu=neon-vfpv4' '-mthumb' '-mtls-dialect=gnu' '-march=armv7ve+simd'
+Linking C executable cmTC_7eaea
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7eaea.dir/link.txt --verbose=1
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/arm-augentix-linux-uclibcgnueabihf-gcc  -v CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o -o cmTC_7eaea 
+Using built-in specs.
+COLLECT_GCC=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/arm-augentix-linux-uclibcgnueabihf-gcc
+COLLECT_LTO_WRAPPER=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/lto-wrapper
+Target: arm-augentix-linux-uclibcgnueabihf
+Configured with: /local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/src/gcc/configure --build=x86_64-build_pc-linux-gnu --host=x86_64-build_pc-linux-gnu --target=arm-augentix-linux-uclibcgnueabihf --prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf --exec_prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf --with-sysroot=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot --enable-languages=c,c++ --with-cpu=cortex-a7 --with-fpu=neon-vfpv4 --with-float=hard --with-pkgversion='crosstool-NG 1.25.0' --enable-__cxa_atexit --disable-libmudflap --disable-libgomp --disable-libssp --disable-libquadmath --disable-libquadmath-support --disable-libsanitizer --disable-libmpx --disable-libstdcxx-verbose --with-gmp=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-mpfr=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-mpc=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-isl=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --disable-lto --without-zstd --enable-threads=posix --enable-target-optspace --disable-plugin --disable-nls --disable-multilib --with-local-prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot --enable-long-long --with-mode=thumb
+Thread model: posix
+Supported LTO compression algorithms: zlib
+gcc version 10.3.0 (crosstool-NG 1.25.0) 
+COMPILER_PATH=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/bin/
+LIBRARY_PATH=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/lib/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/lib/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_7eaea' '-mcpu=cortex-a7' '-mfloat-abi=hard' '-mfpu=neon-vfpv4' '-mthumb' '-mtls-dialect=gnu' '-march=armv7ve+simd'
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/collect2 --sysroot=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot --eh-frame-hdr -dynamic-linker /lib/ld-uClibc.so.0 -X -m armelf_linux_eabi -o cmTC_7eaea /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crt1.o /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crti.o /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtbegin.o -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0 -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/lib -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/lib -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtend.o /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crtn.o
+COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_7eaea' '-mcpu=cortex-a7' '-mfloat-abi=hard' '-mfpu=neon-vfpv4' '-mthumb' '-mtls-dialect=gnu' '-march=armv7ve+simd'
+gmake[1]: Leaving directory '/home/vmukti/NEW_VCAMCLIENT/src/GK/paho.mqtt.c/build/CMakeFiles/CMakeTmp'
+
+
+
+Parsed C implicit include dir info from above output: rv=done
+  found start of include info
+  found start of implicit include info
+    add: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/include]
+    add: [.]
+    add: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include]
+    add: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed]
+    add: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/include]
+    add: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include]
+  end of search list found
+  collapse include dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/include] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/include]
+  skipping relative include dir [.]
+  collapse include dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include]
+  collapse include dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed]
+  collapse include dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/include] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/include]
+  collapse include dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include]
+  implicit include dirs: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/include;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/include;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include]
+
+
+Parsed C implicit link information from above output:
+  link line regex: [^( *|.*[/\])(arm-augentix-linux-uclibcgnueabihf-ld|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\]+-)?ld|collect2)[^/\]*( |$)]
+  ignore line: [Change Dir: /home/vmukti/NEW_VCAMCLIENT/src/GK/paho.mqtt.c/build/CMakeFiles/CMakeTmp]
+  ignore line: []
+  ignore line: [Run Build Command(s):/usr/bin/gmake -f Makefile cmTC_7eaea/fast && /usr/bin/gmake  -f CMakeFiles/cmTC_7eaea.dir/build.make CMakeFiles/cmTC_7eaea.dir/build]
+  ignore line: [gmake[1]: Entering directory '/home/vmukti/NEW_VCAMCLIENT/src/GK/paho.mqtt.c/build/CMakeFiles/CMakeTmp']
+  ignore line: [Building C object CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o]
+  ignore line: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/arm-augentix-linux-uclibcgnueabihf-gcc   -v -o CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.22/Modules/CMakeCCompilerABI.c]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/arm-augentix-linux-uclibcgnueabihf-gcc]
+  ignore line: [Target: arm-augentix-linux-uclibcgnueabihf]
+  ignore line: [Configured with: /local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/src/gcc/configure --build=x86_64-build_pc-linux-gnu --host=x86_64-build_pc-linux-gnu --target=arm-augentix-linux-uclibcgnueabihf --prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf --exec_prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf --with-sysroot=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot --enable-languages=c c++ --with-cpu=cortex-a7 --with-fpu=neon-vfpv4 --with-float=hard --with-pkgversion='crosstool-NG 1.25.0' --enable-__cxa_atexit --disable-libmudflap --disable-libgomp --disable-libssp --disable-libquadmath --disable-libquadmath-support --disable-libsanitizer --disable-libmpx --disable-libstdcxx-verbose --with-gmp=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-mpfr=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-mpc=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-isl=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --disable-lto --without-zstd --enable-threads=posix --enable-target-optspace --disable-plugin --disable-nls --disable-multilib --with-local-prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot --enable-long-long --with-mode=thumb]
+  ignore line: [Thread model: posix]
+  ignore line: [Supported LTO compression algorithms: zlib]
+  ignore line: [gcc version 10.3.0 (crosstool-NG 1.25.0) ]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o' '-c' '-mcpu=cortex-a7' '-mfloat-abi=hard' '-mfpu=neon-vfpv4' '-mthumb' '-mtls-dialect=gnu' '-march=armv7ve+simd']
+  ignore line: [ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/cc1 -quiet -v -iprefix /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/ -isysroot /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot /usr/share/cmake-3.22/Modules/CMakeCCompilerABI.c -quiet -dumpbase CMakeCCompilerABI.c -mcpu=cortex-a7 -mfloat-abi=hard -mfpu=neon-vfpv4 -mthumb -mtls-dialect=gnu -march=armv7ve+simd -auxbase-strip CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o -version -o /tmp/cc2s09tp.s]
+  ignore line: [GNU C17 (crosstool-NG 1.25.0) version 10.3.0 (arm-augentix-linux-uclibcgnueabihf)]
+  ignore line: [	compiled by GNU C version 5.4.0 20160609  GMP version 6.2.1  MPFR version 4.1.0  MPC version 1.2.1  isl version isl-0.24-GMP]
+  ignore line: []
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [ignoring duplicate directory "/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/../../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include"]
+  ignore line: [ignoring nonexistent directory "/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/include"]
+  ignore line: [ignoring duplicate directory "/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/../../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed"]
+  ignore line: [ignoring duplicate directory "/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/../../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/include"]
+  ignore line: [#include "..." search starts here:]
+  ignore line: [#include <...> search starts here:]
+  ignore line: [ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/include]
+  ignore line: [ .]
+  ignore line: [ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include]
+  ignore line: [ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed]
+  ignore line: [ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/include]
+  ignore line: [ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include]
+  ignore line: [End of search list.]
+  ignore line: [GNU C17 (crosstool-NG 1.25.0) version 10.3.0 (arm-augentix-linux-uclibcgnueabihf)]
+  ignore line: [	compiled by GNU C version 5.4.0 20160609  GMP version 6.2.1  MPFR version 4.1.0  MPC version 1.2.1  isl version isl-0.24-GMP]
+  ignore line: []
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [Compiler executable checksum: a8b7bf1dc159fd947df712d679910a59]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o' '-c' '-mcpu=cortex-a7' '-mfloat-abi=hard' '-mfpu=neon-vfpv4' '-mthumb' '-mtls-dialect=gnu' '-march=armv7ve+simd']
+  ignore line: [ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/bin/as -v -march=armv7ve -mfloat-abi=hard -mfpu=neon-vfpv4 -meabi=5 -o CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o /tmp/cc2s09tp.s]
+  ignore line: [GNU assembler version 2.38 (arm-augentix-linux-uclibcgnueabihf) using BFD version (crosstool-NG 1.25.0) 2.38]
+  ignore line: [COMPILER_PATH=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/bin/]
+  ignore line: [LIBRARY_PATH=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/lib/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/lib/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o' '-c' '-mcpu=cortex-a7' '-mfloat-abi=hard' '-mfpu=neon-vfpv4' '-mthumb' '-mtls-dialect=gnu' '-march=armv7ve+simd']
+  ignore line: [Linking C executable cmTC_7eaea]
+  ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7eaea.dir/link.txt --verbose=1]
+  ignore line: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/arm-augentix-linux-uclibcgnueabihf-gcc  -v CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o -o cmTC_7eaea ]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/arm-augentix-linux-uclibcgnueabihf-gcc]
+  ignore line: [COLLECT_LTO_WRAPPER=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/lto-wrapper]
+  ignore line: [Target: arm-augentix-linux-uclibcgnueabihf]
+  ignore line: [Configured with: /local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/src/gcc/configure --build=x86_64-build_pc-linux-gnu --host=x86_64-build_pc-linux-gnu --target=arm-augentix-linux-uclibcgnueabihf --prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf --exec_prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf --with-sysroot=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot --enable-languages=c c++ --with-cpu=cortex-a7 --with-fpu=neon-vfpv4 --with-float=hard --with-pkgversion='crosstool-NG 1.25.0' --enable-__cxa_atexit --disable-libmudflap --disable-libgomp --disable-libssp --disable-libquadmath --disable-libquadmath-support --disable-libsanitizer --disable-libmpx --disable-libstdcxx-verbose --with-gmp=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-mpfr=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-mpc=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --with-isl=/local_home/im190/uclibc/crosstool/.build/arm-augentix-linux-uclibcgnueabihf/buildtools --disable-lto --without-zstd --enable-threads=posix --enable-target-optspace --disable-plugin --disable-nls --disable-multilib --with-local-prefix=/local_home/im190/uclibc/xtools_final/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot --enable-long-long --with-mode=thumb]
+  ignore line: [Thread model: posix]
+  ignore line: [Supported LTO compression algorithms: zlib]
+  ignore line: [gcc version 10.3.0 (crosstool-NG 1.25.0) ]
+  ignore line: [COMPILER_PATH=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/bin/]
+  ignore line: [LIBRARY_PATH=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/lib/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/lib/:/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_7eaea' '-mcpu=cortex-a7' '-mfloat-abi=hard' '-mfpu=neon-vfpv4' '-mthumb' '-mtls-dialect=gnu' '-march=armv7ve+simd']
+  link line: [ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/collect2 --sysroot=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot --eh-frame-hdr -dynamic-linker /lib/ld-uClibc.so.0 -X -m armelf_linux_eabi -o cmTC_7eaea /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crt1.o /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crti.o /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtbegin.o -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0 -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/lib -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/lib -L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtend.o /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crtn.o]
+    arg [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../libexec/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/collect2] ==> ignore
+    arg [--sysroot=/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot] ==> ignore
+    arg [--eh-frame-hdr] ==> ignore
+    arg [-dynamic-linker] ==> ignore
+    arg [/lib/ld-uClibc.so.0] ==> ignore
+    arg [-X] ==> ignore
+    arg [-m] ==> ignore
+    arg [armelf_linux_eabi] ==> ignore
+    arg [-o] ==> ignore
+    arg [cmTC_7eaea] ==> ignore
+    arg [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crt1.o] ==> obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crt1.o]
+    arg [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crti.o] ==> obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crti.o]
+    arg [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtbegin.o] ==> obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtbegin.o]
+    arg [-L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0] ==> dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0]
+    arg [-L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc] ==> dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc]
+    arg [-L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/lib] ==> dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/lib]
+    arg [-L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/lib] ==> dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/lib]
+    arg [-L/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib] ==> dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib]
+    arg [CMakeFiles/cmTC_7eaea.dir/CMakeCCompilerABI.c.o] ==> ignore
+    arg [-lgcc] ==> lib [gcc]
+    arg [--push-state] ==> ignore
+    arg [--as-needed] ==> ignore
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [--pop-state] ==> ignore
+    arg [-lc] ==> lib [c]
+    arg [-lgcc] ==> lib [gcc]
+    arg [--push-state] ==> ignore
+    arg [--as-needed] ==> ignore
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [--pop-state] ==> ignore
+    arg [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtend.o] ==> obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtend.o]
+    arg [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crtn.o] ==> obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crtn.o]
+  collapse obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crt1.o] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crt1.o]
+  collapse obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crti.o] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crti.o]
+  collapse obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtbegin.o] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtbegin.o]
+  collapse obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtend.o] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtend.o]
+  collapse obj [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crtn.o] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crtn.o]
+  collapse library dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0]
+  collapse library dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc]
+  collapse library dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/../../../../arm-augentix-linux-uclibcgnueabihf/lib] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/lib]
+  collapse library dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/lib] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/lib]
+  collapse library dir [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/bin/../arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib] ==> [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib]
+  implicit libs: [gcc;gcc_s;c;gcc;gcc_s]
+  implicit objs: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crt1.o;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crti.o;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtbegin.o;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/crtend.o;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib/crtn.o]
+  implicit dirs: [/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/lib;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/lib;/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/lib]
+  implicit fwks: []
+
+

@@ -1,0 +1,200 @@
+tool_cb_wrt.o: tool_cb_wrt.c tool_setup.h ../lib/curl_setup.h \
+ ../lib/curl_config.h ../include/curl/system.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/types.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/features.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_config.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/cdefs.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/types.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/wordsize.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/typesizes.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/time.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stddef.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/endian.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/endian.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/byteswap.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap-common.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap-16.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/select.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/select.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/sigset.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/time.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/sysmacros.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/pthreadtypes.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/socket.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/uio.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uio.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/socket.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed/limits.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed/syslimits.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/limits.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix1_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/local_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/linux/limits.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_local_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix2_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/socket_type.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/sockaddr.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/socket.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/socket.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/sockios.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/sockios.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdio.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_stdio.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/wchar.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/wchar.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdarg.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/stdio_lim.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/assert.h \
+ ../lib/curl_setup_once.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdlib.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/waitflags.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/waitstatus.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/alloca.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/string.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/xlocale.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_locale.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_clk_tck.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/linux/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/errno.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/errno-base.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/stat.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/stat.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/time.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdbool.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/unistd.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix_opt.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_posix_opt.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/environments.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/confname.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/getopt.h \
+ ../lib/functypes.h ../lib/curl_setup.h ../lib/curl_ctype.h \
+ ../include/curl/curl.h ../include/curl/curlver.h \
+ ../include/curl/system.h ../include/curl/easy.h ../include/curl/multi.h \
+ ../include/curl/curl.h ../include/curl/urlapi.h \
+ ../include/curl/options.h ../include/curl/header.h \
+ ../include/curl/websockets.h ../include/curl/mprintf.h \
+ ../include/curl/typecheck-gcc.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/fcntl.h \
+ /home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/fcntl.h \
+ ../lib/curlx.h ../include/curl/mprintf.h ../lib/strcase.h \
+ ../lib/strtoofft.h ../lib/nonblock.h ../lib/warnless.h \
+ ../lib/curl_multibyte.h ../lib/version_win32.h tool_cfgable.h \
+ tool_sdecls.h tool_urlglob.h var.h tool_getparam.h ../lib/dynbuf.h \
+ tool_msgs.h tool_cb_wrt.h tool_operate.h tool_cb_hdr.h tool_cb_prg.h \
+ ../lib/memdebug.h
+tool_setup.h:
+../lib/curl_setup.h:
+../lib/curl_config.h:
+../include/curl/system.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/types.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/features.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_config.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/cdefs.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/types.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/wordsize.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/typesizes.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/time.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stddef.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/endian.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/endian.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/byteswap.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap-common.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/byteswap-16.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/select.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/select.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/sigset.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/time.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/sysmacros.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/pthreadtypes.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/socket.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/uio.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uio.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/socket.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed/limits.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include-fixed/syslimits.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/limits.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix1_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/local_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/linux/limits.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_local_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix2_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/socket_type.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/sockaddr.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/socket.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/socket.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/sockios.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/sockios.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdio.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_stdio.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/wchar.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/wchar.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdarg.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/stdio_lim.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/assert.h:
+../lib/curl_setup_once.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/stdlib.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/waitflags.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/waitstatus.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/alloca.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/string.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/xlocale.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_locale.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_clk_tck.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/linux/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/errno.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/asm-generic/errno-base.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/stat.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/stat.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/sys/time.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/lib/gcc/arm-augentix-linux-uclibcgnueabihf/10.3.0/include/stdbool.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/unistd.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/posix_opt.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_posix_opt.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/environments.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/confname.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/getopt.h:
+../lib/functypes.h:
+../lib/curl_setup.h:
+../lib/curl_ctype.h:
+../include/curl/curl.h:
+../include/curl/curlver.h:
+../include/curl/system.h:
+../include/curl/easy.h:
+../include/curl/multi.h:
+../include/curl/curl.h:
+../include/curl/urlapi.h:
+../include/curl/options.h:
+../include/curl/header.h:
+../include/curl/websockets.h:
+../include/curl/mprintf.h:
+../include/curl/typecheck-gcc.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/fcntl.h:
+/home/vmukti/Toolchain/arm-augentix-linux-uclibcgnueabihf/arm-augentix-linux-uclibcgnueabihf/sysroot/usr/include/bits/fcntl.h:
+../lib/curlx.h:
+../include/curl/mprintf.h:
+../lib/strcase.h:
+../lib/strtoofft.h:
+../lib/nonblock.h:
+../lib/warnless.h:
+../lib/curl_multibyte.h:
+../lib/version_win32.h:
+tool_cfgable.h:
+tool_sdecls.h:
+tool_urlglob.h:
+var.h:
+tool_getparam.h:
+../lib/dynbuf.h:
+tool_msgs.h:
+tool_cb_wrt.h:
+tool_operate.h:
+tool_cb_hdr.h:
+tool_cb_prg.h:
+../lib/memdebug.h:

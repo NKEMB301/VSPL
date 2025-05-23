@@ -3,6 +3,22 @@
         "mqttclient.h": "c",
         "stdlib.h": "c",
         "string.h": "c",
-        "inet.h": "c"
+        "inet.h": "c",
+        "unistd.h": "c",
+        "iostream": "cpp",
+        "time.h": "c",
+        "stdint.h": "c",
+        "stat.h": "c",
+        "socket.h": "c",
+        "statvfs.h": "c",
+        "pthread.h": "c",
+        "types.h": "c",
+        "wait.h": "c",
+        "netdb.h": "c",
+        "cjson.h": "c",
+        "n_https.h": "c",
+        "err.h": "c",
+        "ssl.h": "c",
+        "errno.h": "c"
     }
 }
