@@ -17,10 +17,10 @@
 #include <openssl/ssl.h>
 #include <openssl/err.h>
 
-#define MQTT_HOST "ssl://pro.vmukti.com:8883"
-//#define MQTT_HOST "https://pro.vmukti.com:8883"
-#define SAVE_PATH "/mny/mtd/ipc/ambicam/P2Pambicam_min.ini"
-#define STREM_CONFIG "/mny/mtd/ipc/ambicam/config.json"
+#define MQTT_HOST "ssl://provisioningbackup.vmukti.com:8883"
+#define MQTT_HOST_BACKUP "ssl://provisioning.vmukti.com:8883"
+#define SAVE_PATH "P2Pambicam_min.ini"
+#define STREM_CONFIG "config.json"
 #define USERNAME "Torque"
 #define PASSWORD "Raptor@0"
 #define JSON_BUFFER_SIZE 2048
@@ -30,9 +30,13 @@
 #define QOS 0
 
 // Paths to SSL certificate files
-#define CA_CERT         "/mny/mtd/ipc/ambicam/vmukti.pem"      
-#define CLIENT_CERT     "/mny/mtd/ipc/ambicam/vmukti.crt" 
-#define CLIENT_KEY      "/mny/mtd/ipc/ambicam/vmukti.key" 
+// #define CA_CERT         "/mny/mtd/ipc/ambicam/vmukti.pem"      
+// #define CLIENT_CERT     "/mny/mtd/ipc/ambicam/vmukti.crt" 
+// #define CLIENT_KEY      "/mny/mtd/ipc/ambicam/vmukti.key"  
+
+#define CA_CERT         "vmukti.pem"      
+#define CLIENT_CERT     "vmukti.crt" 
+#define CLIENT_KEY      "vmukti.key"  
 
 void reconnect_and_subscribe();
 int send_http_request(const char *url, const char *method, const char *body, char *response, size_t response_size);
@@ -573,7 +577,6 @@ void handle_case_34() {
         printf("Published JSON response to topic: %s\n", publishTopic);
     }
 
-    printf("Exiting handle_case_0\n");
 }
 
 int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_message *message) {
@@ -703,8 +706,6 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            
-            
             sprintf(publishTopic, "%s2", MQTT_TOPIC_SEND);
 
             int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
@@ -1637,8 +1638,9 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             }
 
             char wget_command[512];
-            //snprintf(wget_command, sizeof(wget_command), "wget -P /tmp/ %s", url);
-            snprintf(wget_command, sizeof(wget_command), "wget --user=prong.arcisai.io --password='Raptor@0' -P /tmp/ %s", url);
+
+            snprintf(wget_command, sizeof(wget_command), "wget -P /tmp/ %s", url);
+            //snprintf(wget_command, sizeof(wget_command), "wget --user=prong.arcisai.io --password='Raptor@0' -P /tmp/ %s", url);
             if (system(wget_command) != 0) {
                 const char* response = "Download failed";
                 publish_mqtt_message(client, response, caseValueInt);
@@ -2606,6 +2608,7 @@ void cameraname_Change(){
                 
 }
 
+#if 0
 int main() {
     int rc;
     pthread_t keep_alive_tid;  
@@ -2616,6 +2619,11 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    size_t len = strlen(NK_SNnumber);
+    if (len > 0 && NK_SNnumber[len - 1] == '\n') {
+        NK_SNnumber[len - 1] = '\0';
+    }
+
     snprintf(MQTT_CLIENT_ID, sizeof(MQTT_CLIENT_ID), "%s", NK_SNnumber);
     printf("MQTT_CLIENT_ID: %s\n", MQTT_CLIENT_ID);
     snprintf(MQTT_TOPIC_RECEIVE, sizeof(MQTT_TOPIC_RECEIVE), "torque/rx/%s/", NK_SNnumber);
@@ -2624,7 +2632,7 @@ int main() {
     printf("MQTT_TOPIC_SEND: %s\n", MQTT_TOPIC_SEND);
 
     MQTTClient_create(&client, MQTT_HOST, MQTT_CLIENT_ID, MQTTCLIENT_PERSISTENCE_NONE, NULL);
-    printf("%d\n",__LINE__);
+   
     ssl_opts.trustStore = CA_CERT;   
     ssl_opts.keyStore = CLIENT_CERT;    
     ssl_opts.privateKey = CLIENT_KEY;   
@@ -2720,3 +2728,226 @@ int main() {
 
     return EXIT_SUCCESS;
 }
+#endif 
+
+#if 1 //VSPL
+     
+void get_ini_files(void)
+{
+	// Subscribe to topic
+    char subscribeTopic[256];
+    snprintf(subscribeTopic, sizeof(subscribeTopic), "%s#", MQTT_TOPIC_RECEIVE);
+    MQTTClient_subscribe(client, subscribeTopic, 0);
+
+        char payload[] = "1";
+        MQTTClient_message pubmsg = MQTTClient_message_initializer;
+        pubmsg.payload = payload;
+        pubmsg.payloadlen = (int)strlen(payload);
+        pubmsg.qos = QOS;
+        pubmsg.retained = 0;
+
+        snprintf(publishTopic, sizeof(publishTopic), "%s1", MQTT_TOPIC_SEND);
+        printf("Publishing message: %s to topic: %s\n", payload, publishTopic);
+        int rc;
+        rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+        if (rc != MQTTCLIENT_SUCCESS) {
+            printf("Failed to publish message, return code %d\n", rc);
+        } else {
+            printf("Published message to trigger case 1 to topic: %s\n", publishTopic);
+        }
+}
+
+int connect_to_broker(const char *broker_uri) {
+    int rc;
+
+    MQTTClient_destroy(&client);  // cleanup if already exists
+    MQTTClient_create(&client, broker_uri, MQTT_CLIENT_ID, MQTTCLIENT_PERSISTENCE_NONE, NULL);
+
+    conn_opts.username = USERNAME;
+    conn_opts.password = PASSWORD;
+    conn_opts.keepAliveInterval = 60;
+    conn_opts.cleansession = 1;
+    conn_opts.ssl = &ssl_opts;
+
+    MQTTClient_setCallbacks(client, client, onConnectionLost, messageArrived, NULL);
+
+    rc = MQTTClient_connect(client, &conn_opts);
+    return rc;
+}
+
+int main(void){
+
+    int rc, attempts = 0;
+    int using_backup = 0;
+
+    // Prepare SSL options
+    ssl_opts.trustStore = CA_CERT;
+    ssl_opts.keyStore = CLIENT_CERT;
+    ssl_opts.privateKey = CLIENT_KEY;
+    ssl_opts.enableServerCertAuth = 1;
+    ssl_opts.verify = 1;
+    ssl_opts.sslVersion = MQTT_SSL_VERSION_DEFAULT;
+
+    cameraname_Change();
+
+    // Read UID (already in your code)
+    execute_command("NK_SNnumber get", MQTT_CLIENT_ID, sizeof(MQTT_CLIENT_ID));
+    size_t len = strlen(MQTT_CLIENT_ID);
+    if (len > 0 && MQTT_CLIENT_ID[len - 1] == '\n') {
+        MQTT_CLIENT_ID[len - 1] = '\0';
+    }
+
+    snprintf(MQTT_TOPIC_RECEIVE, sizeof(MQTT_TOPIC_RECEIVE), "torque/rx/%s/", MQTT_CLIENT_ID);
+    snprintf(MQTT_TOPIC_SEND, sizeof(MQTT_TOPIC_SEND), "torque/tx/%s/", MQTT_CLIENT_ID);
+
+   int connected = 0;   // flag
+    attempts = 0;
+
+
+	while (!connected) {
+        // ---------------- TRY MAIN ----------------
+        attempts = 0;
+        while (attempts < 3 && !connected) {
+            rc = connect_to_broker(MQTT_HOST);
+            if (rc == MQTTCLIENT_SUCCESS) {
+                printf(" Connected to MAIN broker: %s\n", MQTT_HOST);
+                using_backup = 0;
+                connected = 1;
+                break;
+            }
+            printf(" MAIN broker failed (%d), retrying... (%d/3)\n", rc, attempts + 1);
+            attempts++;
+            sleep(1);
+        }
+
+        // ---------------- TRY BACKUP ----------------
+        attempts = 0;
+        while (attempts < 3 && !connected) {
+            rc = connect_to_broker(MQTT_HOST_BACKUP);
+            if (rc == MQTTCLIENT_SUCCESS) {
+                printf(" Connected to BACKUP broker: %s\n", MQTT_HOST_BACKUP);
+                using_backup = 1;
+                connected = 1;
+                break;
+            }
+            printf(" BACKUP broker failed (%d), retrying... (%d/3)\n", rc, attempts + 1);
+            attempts++;
+            sleep(1);
+        }
+
+	}
+
+    #if 0
+        // ---------- CONNECT TO MAIN BROKER (retry 3 times) ----------
+        while (attempts < 3) {
+            rc = connect_to_broker(MQTT_HOST);
+            if (rc == MQTTCLIENT_SUCCESS) {
+                printf("Connected to MAIN broker: %s\n", MQTT_HOST);
+                break;
+                using_backup = 0;
+            }
+            printf("Main broker connection failed (%d), retrying...\n", rc);
+            attempts++;
+            sleep(3);
+        }
+
+        // ---------- FALLBACK TO BACKUP (retry 3 times) ----------
+    if (rc != MQTTCLIENT_SUCCESS) {
+        attempts = 0;
+        while (attempts < 3) {
+            rc = connect_to_broker(MQTT_HOST_BACKUP);
+            if (rc == MQTTCLIENT_SUCCESS) {
+                printf("Connected to BACKUP broker: %s\n", MQTT_HOST_BACKUP);
+                using_backup = 1;   
+                break;
+            }
+            printf("Backup broker connection failed (%d), retrying... (%d/3)\n", rc, attempts + 1);
+            attempts++;
+            sleep(3);
+        }
+    }
+    #endif
+    #if 0
+        // ---------- FALLBACK TO BACKUP ----------
+        if (attempts >= 3) {
+            rc = connect_to_broker(MQTT_HOST_BACKUP);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to connect to BACKUP broker too. Exiting...\n");
+                exit(EXIT_FAILURE);
+            }
+            printf("Connected to BACKUP broker: %s\n", MQTT_HOST_BACKUP);
+            using_backup = 1;
+        }
+    #endif
+
+    // Subscribe to topic
+    char subscribeTopic[256];
+    snprintf(subscribeTopic, sizeof(subscribeTopic), "%s#", MQTT_TOPIC_RECEIVE);
+    MQTTClient_subscribe(client, subscribeTopic, 0);
+
+        char payload[] = "1";
+        MQTTClient_message pubmsg = MQTTClient_message_initializer;
+        pubmsg.payload = payload;
+        pubmsg.payloadlen = (int)strlen(payload);
+        pubmsg.qos = QOS;
+        pubmsg.retained = 0;
+
+        snprintf(publishTopic, sizeof(publishTopic), "%s1", MQTT_TOPIC_SEND);
+        printf("Publishing message: %s to topic: %s\n", payload, publishTopic);
+
+        rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+        if (rc != MQTTCLIENT_SUCCESS) {
+            printf("Failed to publish message, return code %d\n", rc);
+        } else {
+            printf("Published message to trigger case 1 to topic: %s\n", publishTopic);
+        }
+
+    // ---------- MAIN LOOP ----------
+    int minute_counter = 0;
+    while (1) {
+        handle_case_34();   // your main task
+        sleep(5);
+        minute_counter += 5;
+
+        if (minute_counter >= 10) {
+            minute_counter = 0;
+            int rc_check;
+
+            if (using_backup) {
+                // Try reconnect to MAIN
+                rc_check = connect_to_broker(MQTT_HOST);
+                if (rc_check == MQTTCLIENT_SUCCESS) {
+                    printf("Main broker is back. Switching to MAIN broker.\n");
+                    using_backup = 0;
+			    get_ini_files();
+                    snprintf(subscribeTopic, sizeof(subscribeTopic), "%s#", MQTT_TOPIC_RECEIVE);
+                    MQTTClient_subscribe(client, subscribeTopic, 0);
+                } else {
+                    printf("Main broker still unavailable. Staying on BACKUP.\n");
+                }
+            } else {
+                // Check if MAIN broker is alive
+                if (!MQTTClient_isConnected(client)) {
+                    printf("Lost connection to MAIN broker. Switching to BACKUP...\n");
+                    rc_check = connect_to_broker(MQTT_HOST_BACKUP);
+                    if (rc_check == MQTTCLIENT_SUCCESS) {
+                        using_backup = 1;
+                        printf("Connected to BACKUP broker.\n");
+			    get_ini_files();
+                        snprintf(subscribeTopic, sizeof(subscribeTopic), "%s#", MQTT_TOPIC_RECEIVE);
+                        MQTTClient_subscribe(client, subscribeTopic, 0);
+                    } else {
+                        printf("Failed to connect to BACKUP broker. Will retry next cycle.\n");
+                    }
+                }
+            }
+        }
+    }
+
+
+    MQTTClient_disconnect(client, 10000);
+    MQTTClient_destroy(&client);
+
+    return EXIT_SUCCESS;
+}
+#endif

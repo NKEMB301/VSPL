@@ -4,40 +4,52 @@
 #include <unistd.h>
 #include <errno.h>
 #include <MQTTClient.h>
-#include <arpa/inet.h>
+#include <arpa/inet.h>  
 #include <sys/socket.h>
 #include <sys/statvfs.h>
 #include <netdb.h>
+#include <pthread.h>    
 #include "cJSON.h" 
 
-#define MQTT_HOST "tcp://prong.arcisai.io:1883"
+#include <sys/types.h>  
+#include <sys/wait.h>   
+
+#define MQTT_HOST "ssl://provisioning.vmukti.com:8883"
 #define SAVE_PATH "/mny/mtd/ipc/ambicam/P2Pambicam_min.ini"
 #define STREM_CONFIG "/mny/mtd/ipc/ambicam/config.json"
 #define USERNAME "Torque"
 #define PASSWORD "Raptor@0"
 #define JSON_BUFFER_SIZE 2048
+#define BUFFER_SIZE 4096
 #define RECONNECT_INTERVAL 5 
 #define TIMEOUT 10000L
 #define QOS 0
 
+
+#define CA_CERT         "vmukti.pem"      
+#define CLIENT_CERT     "vmukti.crt" 
+#define CLIENT_KEY      "vmukti.key"  
+
 void reconnect_and_subscribe();
-void send_http_request(const char *url, const char *method, const char *body, char *response, size_t response_size);
-void handle_case_0(); //Function declaration
+int send_http_request(const char *url, const char *method, const char *body, char *response, size_t response_size);
+void handle_case_0(); 
+int P2Pconfig_file(const char *NK_SNnumber); 
 
 MQTTClient client;
 MQTTClient_connectOptions conn_opts = MQTTClient_connectOptions_initializer;
+MQTTClient_SSLOptions ssl_opts = MQTTClient_SSLOptions_initializer;
+pthread_mutex_t cpu_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 char MQTT_CLIENT_ID[50];
 char MQTT_TOPIC_RECEIVE[50];
 char MQTT_TOPIC_SEND[50];
-
 char publishTopic[256];
 int inifile_COUNT = 0;  
-int http_request_status = 0;  // 0 means success, non-zero means failure
+char response[8192];
 
 int P2P_Restart() {
     FILE *fpipe;
-    char *command = "ps | grep P2Pambicam | grep -v grep";  // Exclude grep process itself
+    const char *command = "ps | grep P2Pambicam | grep -v grep";  // Exclude grep process itself
     char line[256];  // Buffer to store each line of output
     char pid[10];    // Buffer to store the PID
 
@@ -68,447 +80,40 @@ int P2P_Restart() {
     return 0;
 }
 
-void update_imagedata_json(const char *response){
-    printf("function name:- %s\n",__func__);
-    //Read the current image.json
-    FILE *file = fopen("/mny/mtd/ipc/ambicam/imagedata.json", "r");
-    if(file == NULL){
-        printf("Failed to open imagedata.json\n");
-        return;
-    }
-
-    //Read the file contents
-    char buffer[JSON_BUFFER_SIZE];
-    fread(buffer,1,JSON_BUFFER_SIZE,file);
-    fclose(file);
-
-    //Parse the existiing Json file
-    cJSON *existing_json = cJSON_Parse(buffer);
-    if (existing_json == NULL) {
-        printf("Failed to parse existing imagedata.json\n");
-        return;
-    }
-    
-    // Parse the API response JSON
-    cJSON *response_json = cJSON_Parse(response);
-    if (response_json == NULL) {
-        printf("Failed to parse API response\n");
-        cJSON_Delete(existing_json);
-        return;
-    }
-
-    // Update fields from the response to the existing JSON
-    cJSON *BLcompensationMode = cJSON_GetObjectItem(response_json, "BLcompensationMode");
-    if (BLcompensationMode) cJSON_ReplaceItemInObject(existing_json, "BLcompensationMode", cJSON_Duplicate(BLcompensationMode, 1));
-
-    cJSON *WDR = cJSON_GetObjectItem(response_json, "WDR");
-    if(WDR) cJSON_ReplaceItemInObject(existing_json, "WDR",cJSON_Duplicate(WDR, 1));
-
-    cJSON *awbMode = cJSON_GetObjectItem(response_json, "awbMode");
-    if(awbMode) cJSON_ReplaceItemInObject(existing_json, "awbMode",cJSON_Duplicate(awbMode, 1));
-
-    cJSON *denoise3d = cJSON_GetObjectItem(response_json, "denoise3d");
-    if(denoise3d) cJSON_ReplaceItemInObject(existing_json, "denoise3d",cJSON_Duplicate(denoise3d, 1));
-
-    cJSON *exposureMode = cJSON_GetObjectItem(response_json, "exposureMode");
-    if(exposureMode) cJSON_ReplaceItemInObject(existing_json, "exposureMode",cJSON_Duplicate(exposureMode, 1));
-
-    cJSON *imageStyle =cJSON_GetObjectItem(response_json, "imageStyle");
-    if(imageStyle) cJSON_ReplaceItemInObject(existing_json, "imageStyle",cJSON_Duplicate(imageStyle,1));
-
-     cJSON *irCutFilter = cJSON_GetObjectItem(response_json, "irCutFilter");
-    if (irCutFilter) cJSON_ReplaceItemInObject(existing_json, "irCutFilter", cJSON_Duplicate(irCutFilter, 1));
-
-    cJSON *lowlightMode = cJSON_GetObjectItem(response_json, "lowlightMode");
-    if (lowlightMode) cJSON_ReplaceItemInObject(existing_json, "lowlightMode", cJSON_Duplicate(lowlightMode, 1));
-
-    cJSON *manualSharpness = cJSON_GetObjectItem(response_json, "manualSharpness");
-    if (manualSharpness) cJSON_ReplaceItemInObject(existing_json, "manualSharpness", cJSON_Duplicate(manualSharpness, 1));
-
-    cJSON *sceneMode = cJSON_GetObjectItem(response_json, "sceneMode");
-    if (sceneMode) cJSON_ReplaceItemInObject(existing_json, "sceneMode", cJSON_Duplicate(sceneMode, 1));
-
-    cJSON *videoMode = cJSON_GetObjectItem(response_json, "videoMode");
-    if (videoMode) cJSON_ReplaceItemInObject(existing_json, "videoMode", cJSON_Duplicate(videoMode, 1));
-
-     // Write the updated JSON back to the file
-    file = fopen("/mny/mtd/ipc/ambicam/imagedata.json", "w");
-    if (file == NULL) {
-        printf("Failed to open imagedata.json for writing\n");
-        cJSON_Delete(existing_json);
-        cJSON_Delete(response_json);
-        return;
-    }
-
-    // Write the updated JSON to file
-    char *updated_json_str = cJSON_Print(existing_json);
-    fprintf(file, "%s", updated_json_str);
-    fclose(file);
-
-    // Clean up
-    free(updated_json_str);
-    cJSON_Delete(existing_json);
-    cJSON_Delete(response_json);
-    printf("imagedata.json updated successfully\n");
-
-}
-
-// Function to read vid102data.json and send a filtered PUT request
-void initialize_from_imagedata() {
-    char buffer[JSON_BUFFER_SIZE];
-    char response[JSON_BUFFER_SIZE];
-
-    // Open and read the imagedata.json file
-    FILE *file = fopen("/mny/mtd/ipc/ambicam/imagedata.json", "r");
-    if (file == NULL) {
-        printf("Failed to open imagedata.json\n");
-        return;
-    }
-
-    // Read the file contents into the buffer
-    size_t bytesRead = fread(buffer, 1, JSON_BUFFER_SIZE, file);
-    fclose(file);
-
-    // Ensure the buffer is null-terminated (for safety in string handling)
-    if (bytesRead >= JSON_BUFFER_SIZE) {
-        printf("Error: JSON data is too large to fit in the buffer.\n");
-        return;
-    }
-    buffer[bytesRead] = '\0';  // Null-terminate the string
-
-    // Parse the imagedata.json file
-    cJSON *json = cJSON_Parse(buffer);
-    if (json == NULL) {
-        printf("Failed to parse imagedata.json\n");
-        return;
-    }
-
-    // Convert the JSON object to a string to send in the PUT request
-    char *requestData = cJSON_PrintUnformatted(json);
-    if (requestData == NULL) {
-        printf("Failed to convert JSON to string\n");
-        cJSON_Delete(json);
-        return;
-    }
-
-    // Log the request data (for debugging purposes)
-    printf("PUT Request Data: %s\n", requestData);
-
-    // Send the PUT request (replace send_http_request with your actual HTTP request function)
-    send_http_request("http://127.0.0.1/netsdk/image", "PUT", requestData, response, sizeof(response));
-
-    // Log the response from the server
-    printf("Server Response: %s\n", response);
-
-    // Clean up
-    cJSON_Delete(json);
-    free(requestData);
-}
-
-// Function to read the JSON file and make the PUT request
-void initialize_from_vid102data() {
-    char buffer[JSON_BUFFER_SIZE];
-    char response[JSON_BUFFER_SIZE];
-
-    // Open and read the vid102data.json file
-    FILE *file = fopen("/mny/mtd/ipc/ambicam/vid102data.json", "r");
-    if (file == NULL) {
-        printf("Failed to open vid102data.json\n");
-        return;
-    }
-    
-    fread(buffer, 1, JSON_BUFFER_SIZE, file);
-    fclose(file);
-
-    // Parse the JSON data
-    cJSON *json = cJSON_Parse(buffer);
-    if (json == NULL) {
-        printf("Failed to parse vid102data.json\n");
-        return;
-    }
-
-    // Prepare the PUT request data
-    char requestData[JSON_BUFFER_SIZE];
-    snprintf(requestData, sizeof(requestData), "{"
-        "\"id\": %d, "
-        "\"enabled\": %s, "
-        "\"videoInputChannelID\": %d, "
-        "\"codecType\": \"%s\", "
-        "\"h264Profile\": \"%s\", "
-        "\"freeResolution\": %s, "
-        "\"channelName\": \"%s\", "
-        "\"bitRateControlType\": \"%s\", "
-        "\"resolution\": \"%s\", "
-        "\"constantBitRate\": %d, "
-        "\"frameRate\": %d, "
-        "\"keyFrameInterval\": %d, "
-        "\"ImageTransmissionModel\": %d, "
-        "\"gop\": %d"
-        "}",
-        cJSON_GetObjectItem(json, "id")->valueint,
-        cJSON_IsTrue(cJSON_GetObjectItem(json, "enabled")) ? "true" : "false",
-        cJSON_GetObjectItem(json, "videoInputChannelID")->valueint,
-        cJSON_GetObjectItem(json, "codecType")->valuestring,
-        cJSON_GetObjectItem(json, "h264Profile")->valuestring,
-        cJSON_IsTrue(cJSON_GetObjectItem(json, "freeResolution")) ? "true" : "false",
-        cJSON_GetObjectItem(json, "channelName")->valuestring,
-        cJSON_GetObjectItem(json, "bitRateControlType")->valuestring,
-        cJSON_GetObjectItem(json, "resolution")->valuestring,
-        cJSON_GetObjectItem(json, "constantBitRate")->valueint,
-        cJSON_GetObjectItem(json, "frameRate")->valueint,
-        cJSON_GetObjectItem(json, "keyFrameInterval")->valueint,
-        cJSON_GetObjectItem(json, "ImageTransmissionModel")->valueint,
-        cJSON_GetObjectItem(json, "gop")->valueint
-    );
-
-    // Log the request data
-    printf("PUT Request Data: %s\n", requestData);
-
-    // Send the PUT request
-    send_http_request("http://127.0.0.1/netsdk/video/encode/channel/102", "PUT", requestData, response, sizeof(response));
-
-    // Log the response from the server
-    printf("Response: %s\n", response);
-
-    // Clean up the JSON object
-    cJSON_Delete(json);
-}
-
-// Function to update vid102data.json
-void update_vid102data_json(const char *response) {
-    // Read the current vid102data.json
-    FILE *file = fopen("/mny/mtd/ipc/ambicam/vid102data.json", "r");
-    if (file == NULL) {
-        printf("Failed to open vid102data.json\n");
-        return;
-    }
-    
-    // Read the file contents
-    char buffer[JSON_BUFFER_SIZE];
-    fread(buffer, 1, JSON_BUFFER_SIZE, file);
-    fclose(file);
-
-    // Parse the existing JSON file
-    cJSON *existing_json = cJSON_Parse(buffer);
-    if (existing_json == NULL) {
-        printf("Failed to parse existing vid102data.json\n");
-        return;
-    }
-
-    // Parse the API response JSON
-    cJSON *response_json = cJSON_Parse(response);
-    if (response_json == NULL) {
-        printf("Failed to parse API response\n");
-        cJSON_Delete(existing_json);
-        return;
-    }
-
-    // Update fields from the response to the existing JSON
-    cJSON *id = cJSON_GetObjectItem(response_json, "id");
-    if (id) cJSON_ReplaceItemInObject(existing_json, "id", cJSON_Duplicate(id, 1));
-
-    cJSON *enabled = cJSON_GetObjectItem(response_json, "enabled");
-    if (enabled) cJSON_ReplaceItemInObject(existing_json, "enabled", cJSON_Duplicate(enabled, 1));
-
-    cJSON *videoInputChannelID = cJSON_GetObjectItem(response_json, "videoInputChannelID");
-    if (videoInputChannelID) cJSON_ReplaceItemInObject(existing_json, "videoInputChannelID", cJSON_Duplicate(videoInputChannelID, 1));
-
-    cJSON *codecType = cJSON_GetObjectItem(response_json, "codecType");
-    if (codecType) cJSON_ReplaceItemInObject(existing_json, "codecType", cJSON_Duplicate(codecType, 1));
-
-    cJSON *h264Profile = cJSON_GetObjectItem(response_json, "h264Profile");
-    if (h264Profile) cJSON_ReplaceItemInObject(existing_json, "h264Profile", cJSON_Duplicate(h264Profile, 1));
-
-    cJSON *freeResolution = cJSON_GetObjectItem(response_json, "freeResolution");
-    if (freeResolution) cJSON_ReplaceItemInObject(existing_json, "freeResolution", cJSON_Duplicate(freeResolution, 1));
-
-    cJSON *channelName = cJSON_GetObjectItem(response_json,"channelName");
-    if (channelName) cJSON_ReplaceItemInObject(existing_json, "channelName", cJSON_Duplicate(channelName, 1));
-
-    cJSON *bitRateControlType = cJSON_GetObjectItem(response_json, "bitRateControlType");
-    if (bitRateControlType) cJSON_ReplaceItemInObject(existing_json, "bitRateControlType", cJSON_Duplicate(bitRateControlType, 1));
-
-    cJSON *resolution = cJSON_GetObjectItem(response_json, "resolution");
-    if (resolution) cJSON_ReplaceItemInObject(existing_json, "resolution", cJSON_Duplicate(resolution, 1));
-
-    cJSON *constantBitRate = cJSON_GetObjectItem(response_json,"constantBitRate");
-    if (constantBitRate) cJSON_ReplaceItemInObject(existing_json, "constantBitRate",cJSON_Duplicate(constantBitRate, 1));
-    
-    cJSON *frameRate = cJSON_GetObjectItem(response_json,"frameRate");
-    if (frameRate) cJSON_ReplaceItemInObject(existing_json, "frameRate", cJSON_Duplicate(frameRate, 1));
-
-    cJSON *keyFrameInterval = cJSON_GetObjectItem(response_json,"keyFrameInterval");
-    if (keyFrameInterval) cJSON_ReplaceItemInObject(existing_json, "keyFrameInterval", cJSON_Duplicate(keyFrameInterval, 1));
-
-    cJSON *ImageTransmissionModel = cJSON_GetObjectItem(response_json,"ImageTransmissionModel");
-    if (ImageTransmissionModel) cJSON_ReplaceItemInObject(existing_json, "ImageTransmissionModel", cJSON_Duplicate(ImageTransmissionModel, 1));
-
-    cJSON *gop = cJSON_GetObjectItem(response_json,"gop");
-    if (gop) cJSON_ReplaceItemInObject(existing_json, "gop", cJSON_Duplicate(gop, 1));
-
-
-    // Write the updated JSON back to the file
-    file = fopen("/mny/mtd/ipc/ambicam/vid102data.json", "w");
-    if (file == NULL) {
-        printf("Failed to open vid102data.json for writing\n");
-        cJSON_Delete(existing_json);
-        cJSON_Delete(response_json);
-        return;
-    }
-
-    // Write the updated JSON to file
-    char *updated_json_str = cJSON_Print(existing_json);
-    fprintf(file, "%s", updated_json_str);
-    fclose(file);
-
-    // Clean up
-    free(updated_json_str);
-    cJSON_Delete(existing_json);
-    cJSON_Delete(response_json);
-
-    printf("vid102data.json updated successfully\n");
-}
-
-// Function to read vid102data.json and send a filtered PUT request
-void initialize_from_vid1data() {
-    char buffer[JSON_BUFFER_SIZE];
-    char response[JSON_BUFFER_SIZE];
-
-    // Open and read the vid1data.json file
-    FILE *file = fopen("/mny/mtd/ipc/ambicam/vid1data.json", "r");
-    if (file == NULL) {
-        printf("Failed to open vid1data.json\n");
-        return;
-    }
-    
-    fread(buffer, 1, JSON_BUFFER_SIZE, file);
-    fclose(file);
-
-    // Parse the vid1data.json file
-    cJSON *json = cJSON_Parse(buffer);
-    if (json == NULL) {
-        printf("Failed to parse vid1data.json\n");
-        return;
-    }
-
-    // Convert the JSON object to a string to send in the PUT request
-    char *requestData = cJSON_PrintUnformatted(json);
-
-    // Log the request data
-    printf("PUT Request Data: %s\n", requestData);
-
-    // Send the PUT request
-    send_http_request("http://127.0.0.1/netsdk/video/input/channel/1", "PUT", requestData, response, sizeof(response));
-
-    // Log the response from the server
-    printf("Server Response: %s\n", response);
-
-    // Clean up
-    cJSON_Delete(json);
-    free(requestData);
-}
-
-// Function to extract required fields from API response and save them to vid102data.json
-void update_vid1data_json(const char *response) {
-    // Parse the API response JSON
-    cJSON *response_json = cJSON_Parse(response);
-    if (response_json == NULL) {
-        printf("Failed to parse API response\n");
-        return;
-    }
-
-    // Extract the required fields
-    cJSON *brightnessLevel = cJSON_GetObjectItem(response_json, "brightnessLevel");
-    cJSON *contrastLevel = cJSON_GetObjectItem(response_json, "contrastLevel");
-    cJSON *enabled = cJSON_GetObjectItem(response_json, "enabled");
-    cJSON *flipEnabled = cJSON_GetObjectItem(response_json, "flipEnabled");
-    cJSON *hueLevel = cJSON_GetObjectItem(response_json, "hueLevel");
-    cJSON *mirrorEnabled = cJSON_GetObjectItem(response_json, "mirrorEnabled");
-    cJSON *powerLineFrequencyMode = cJSON_GetObjectItem(response_json, "powerLineFrequencyMode");
-    cJSON *saturationLevel = cJSON_GetObjectItem(response_json, "saturationLevel");
-    cJSON *sharpnessLevel = cJSON_GetObjectItem(response_json, "sharpnessLevel");
-
-    // Create a new JSON object to store the extracted data
-    cJSON *new_json = cJSON_CreateObject();
-    if (brightnessLevel) cJSON_AddItemToObject(new_json, "brightnessLevel", cJSON_Duplicate(brightnessLevel, 1));
-    if (contrastLevel) cJSON_AddItemToObject(new_json, "contrastLevel", cJSON_Duplicate(contrastLevel, 1));
-    if (enabled) cJSON_AddItemToObject(new_json, "enabled", cJSON_Duplicate(enabled, 1));
-    if (flipEnabled) cJSON_AddItemToObject(new_json, "flipEnabled", cJSON_Duplicate(flipEnabled, 1));
-    if (hueLevel) cJSON_AddItemToObject(new_json, "hueLevel", cJSON_Duplicate(hueLevel, 1));
-    if (mirrorEnabled) cJSON_AddItemToObject(new_json, "mirrorEnabled", cJSON_Duplicate(mirrorEnabled, 1));
-    if (powerLineFrequencyMode) cJSON_AddItemToObject(new_json, "powerLineFrequencyMode", cJSON_Duplicate(powerLineFrequencyMode, 1));
-    if (saturationLevel) cJSON_AddItemToObject(new_json, "saturationLevel", cJSON_Duplicate(saturationLevel, 1));
-    if (sharpnessLevel) cJSON_AddItemToObject(new_json, "sharpnessLevel", cJSON_Duplicate(sharpnessLevel, 1));
-
-    // Convert the new JSON object to a string
-    char *new_json_str = cJSON_PrintUnformatted(new_json);
-
-    // Write the extracted data to vid102data.json
-    FILE *file = fopen("/mny/mtd/ipc/ambicam/vid1data.json", "w");
-    if (file == NULL) {
-        printf("Failed to open vid1data.json for writing\n");
-        cJSON_Delete(new_json);
-        free(new_json_str);
-        return;
-    }
-    
-    fprintf(file, "%s", new_json_str);
-    fclose(file);
-
-    printf("Saved filtered data to vid1data.json: %s\n", new_json_str);
-
-    // Clean up
-    cJSON_Delete(new_json);
-    cJSON_Delete(response_json);
-    free(new_json_str);
-}
-
 float get_cpu_usage() {
+    pthread_mutex_lock(&cpu_mutex);  // Protect shared variables
     FILE *fp;
     char buffer[256];
     unsigned long user, nice, system, idle, iowait, irq, softirq, steal;
     static unsigned long prev_idle = 0, prev_total = 0;
-
-    // Open the file to read CPU stats
+    
     fp = fopen("/proc/stat", "r");
     if (fp == NULL) {
         perror("Failed to open /proc/stat");
+        pthread_mutex_unlock(&cpu_mutex);
         return -1;
     }
-
-    // Read the CPU line
+    
     if (fgets(buffer, sizeof(buffer), fp) == NULL) {
         perror("Failed to read CPU data");
         fclose(fp);
+        pthread_mutex_unlock(&cpu_mutex);
         return -1;
     }
     fclose(fp);
 
-    // Parse the CPU statistics from the first line
-    sscanf(buffer, "cpu  %lu %lu %lu %lu %lu %lu %lu %lu", 
+    sscanf(buffer, "cpu %lu %lu %lu %lu %lu %lu %lu %lu", 
            &user, &nice, &system, &idle, &iowait, &irq, &softirq, &steal);
 
-    // Calculate idle and total time
     unsigned long idle_time = idle + iowait;
     unsigned long total_time = user + nice + system + idle + iowait + irq + softirq + steal;
 
-    // Calculate the delta since the last reading
-    unsigned long delta_idle = idle_time - prev_idle;
-    unsigned long delta_total = total_time - prev_total;
-
-    // Save the current values for the next calculation
+    float cpu_usage = (1.0f - (float)(idle_time - prev_idle) / (total_time - prev_total)) * 100.0;
+    
     prev_idle = idle_time;
     prev_total = total_time;
-
-     // Check to avoid division by zero or negative values
-    if (delta_total == 0) {
-        return 0.0;  // No change in total time, return 0 CPU usage
-    }
-
-
-    // Calculate the CPU usage percentage
-    float cpu_usage = 100.0f * (1.0f - ((float)delta_idle / (float)delta_total));
     
+    pthread_mutex_unlock(&cpu_mutex);
     return cpu_usage;
 }
 
@@ -516,18 +121,21 @@ const char* get_system_info() {
     static char result_buffer[512];  // Buffer for storing the JSON output
     const char *sd_path = "/mnt/tf";
     struct statvfs sd_stat;
+    unsigned long total_size = 0, free_size = 0, used_size = 0;
+    double used_percentage = 0.0;
+    int sd_card_available = 1; // Flag to indicate SD card presence
 
     // Get SD card statistics
     if (statvfs(sd_path, &sd_stat) != 0) {
         perror("Failed to get SD card filesystem statistics");
-        return NULL;
+        sd_card_available = 0;  // No SD card found
+    } else {
+        // Calculate SD card usage (sizes in MB)
+        total_size = (sd_stat.f_blocks * sd_stat.f_frsize) / (1024 * 1024);  // Total size in MB
+        free_size = (sd_stat.f_bavail * sd_stat.f_frsize) / (1024 * 1024);   // Available size in MB
+        used_size = total_size - free_size;                                  // Used size in MB
+        used_percentage = (total_size > 0) ? (100.0 * used_size) / total_size : 0;
     }
-
-    // Calculate SD card usage (sizes in MB)
-    unsigned long total_size = (sd_stat.f_blocks * sd_stat.f_frsize) / (1024 * 1024);  // Total size in MB
-    unsigned long free_size = (sd_stat.f_bavail * sd_stat.f_frsize) / (1024 * 1024);   // Available size in MB
-    unsigned long used_size = total_size - free_size;                                  // Used size in MB
-    double used_percentage = (100.0 * used_size) / total_size;                         // Used percentage
 
     // Get CPU usage
     float cpu_usage = get_cpu_usage();
@@ -538,15 +146,17 @@ const char* get_system_info() {
     // Create a cJSON object for system information
     cJSON *root_obj = cJSON_CreateObject();
 
-    // Create and add SD_Card information as a nested object
-    cJSON *sd_card_obj = cJSON_CreateObject();
-    cJSON_AddNumberToObject(sd_card_obj, "Total", total_size);
-    cJSON_AddNumberToObject(sd_card_obj, "Used", used_size);
-    cJSON_AddNumberToObject(sd_card_obj, "Free", free_size);
-    cJSON_AddNumberToObject(sd_card_obj, "Used_Percentage", used_percentage);
-
-    // Add the SD_Card object to the root cJSON object
-    cJSON_AddItemToObject(root_obj, "SD_Card", sd_card_obj);
+    // Add SD_Card information only if SD card is available
+    if (sd_card_available) {
+        cJSON *sd_card_obj = cJSON_CreateObject();
+        cJSON_AddNumberToObject(sd_card_obj, "Total", total_size);
+        cJSON_AddNumberToObject(sd_card_obj, "Used", used_size);
+        cJSON_AddNumberToObject(sd_card_obj, "Free", free_size);
+        cJSON_AddNumberToObject(sd_card_obj, "Used_Percentage", used_percentage);
+        cJSON_AddItemToObject(root_obj, "SD_Card", sd_card_obj);
+    } else {
+        cJSON_AddStringToObject(root_obj, "SD_Card", "Not Detected");
+    }
 
     // Add CPU usage to the root cJSON object
     cJSON_AddNumberToObject(root_obj, "CPU", cpu_usage);
@@ -557,11 +167,9 @@ const char* get_system_info() {
     // Free the cJSON object memory
     cJSON_Delete(root_obj);
 
-    // Return the result buffer containing the JSON string
     return result_buffer;
 }
 
-// Load config.json content as a string
 const char* load_config() {
     FILE *file = fopen(STREM_CONFIG, "r");
     if (file == NULL) {
@@ -625,14 +233,80 @@ void save_file_from_message(const char *path, MQTTClient_message *message) {
     
 }
 
-// HTTP request utility functions
-void send_http_request(const char *url, const char *method, const char *body, char *response, size_t response_size) {
+void send_http_request_case40(const char *ip, int port, const char *url, const char *method, const char *data) {
+    int sockfd;
+    struct sockaddr_in server_addr;
+    char request[BUFFER_SIZE], response[BUFFER_SIZE];
+    int bytes_sent, bytes_received;
+
+    // 1. Create socket
+    sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    if (sockfd < 0) {
+        perror("Socket creation failed");
+        return;
+    }
+
+    // 2. Configure server address
+    memset(&server_addr, 0, sizeof(server_addr));
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port = htons((uint16_t)port);
+    if (inet_pton(AF_INET, ip, &server_addr.sin_addr) <= 0) {
+        perror("Invalid IP address");
+        close(sockfd);
+        return;
+    }
+
+    // 3. Connect to the server
+    if (connect(sockfd, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
+        perror("Connection failed");
+        close(sockfd);
+        return;
+    }
+
+    // 4. Construct HTTP request
+    snprintf(request, sizeof(request),
+             "%s %s HTTP/1.1\r\n"
+             "Host: %s\r\n"
+             "User-Agent: CustomClient/1.0\r\n"
+             "Content-Type: application/x-www-form-urlencoded\r\n"
+             "Authorization: Basic YWRtaW46\r\n"
+             "Content-Length: %lu\r\n"
+             "Connection: close\r\n"
+             "\r\n"
+             "%s",
+             method, url, ip, (unsigned long int)strlen(data), data);
+
+    printf("Sending HTTP request:\n%s\n", request);
+
+    // 5. Send the request
+    bytes_sent = send(sockfd, request, strlen(request), 0);
+    if (bytes_sent < 0) {
+        perror("Send failed");
+        close(sockfd);
+        return;
+    }
+
+    // 6. Receive the response
+    memset(response, 0, sizeof(response));
+    bytes_received = recv(sockfd, response, sizeof(response) - 1, 0);
+    if (bytes_received < 0) {
+        perror("Receive failed");
+    } else {
+        printf("Response received:\n%s\n", response);
+    }
+
+    // 7. Close the socket
+    close(sockfd);
+}
+
+int send_http_request(const char *url, const char *method, const char *body, char *response, size_t response_size) {
     struct addrinfo hints, *res;
     int sockfd, status;
     char request[1024];
     size_t received = 0;
     ssize_t bytes;
     char buffer[4096];
+    
 
     memset(&hints, 0, sizeof(hints));
     hints.ai_family = AF_UNSPEC;
@@ -641,14 +315,14 @@ void send_http_request(const char *url, const char *method, const char *body, ch
     // Get address info for the localhost on port 80
     if ((status = getaddrinfo("127.0.0.1", "80", &hints, &res)) != 0) {
         fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(status));
-        return;
+        return 1;
     }
 
     // Create a socket
     if ((sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol)) == -1) {
         perror("socket");
         freeaddrinfo(res);
-        return;
+        return 1;
     }
 
     // Connect to the server
@@ -656,7 +330,7 @@ void send_http_request(const char *url, const char *method, const char *body, ch
         perror("connect");
         close(sockfd);
         freeaddrinfo(res);
-        return;
+        return 1;
     }
 
     // Create the HTTP request
@@ -667,8 +341,7 @@ void send_http_request(const char *url, const char *method, const char *body, ch
         perror("send");
         close(sockfd);
         freeaddrinfo(res);
-        http_request_status = 1; 
-        return;
+        return 1;
     }
 
     // Receive the response in chunks and store it in the response buffer
@@ -706,8 +379,8 @@ void send_http_request(const char *url, const char *method, const char *body, ch
         // Shift the body content to the start of the response buffer
         memmove(response, body_start, strlen(body_start) + 1);
     }
-    http_request_status = 0; 
 
+    return 0;
 }
 
 void publish_mqtt_message(MQTTClient client, const char* message, int caseValue) {
@@ -762,8 +435,144 @@ void handle_case_0() {
         }
 }
 
+void handle_case_2() {
+
+        send_http_request("http://127.0.0.1/netsdk/video/encode/channel/101", "GET", "", response, sizeof(response));
+
+        // Ensure the response is properly null-terminated
+        response[sizeof(response) - 1] = '\0';
+        printf("Raw HTTP Response: %s\n", response);
+
+    
+        sanitize_response(response);
+
+       
+        printf("JSON Response: %s\n", response);
+
+        // Prepare the MQTT message
+        MQTTClient_message pubmsg = MQTTClient_message_initializer;
+        //pubmsg.payload = (void*)case_0_message;
+        pubmsg.payload = response;
+        pubmsg.payloadlen = (int)strlen(response); 
+        pubmsg.qos = 0;
+        pubmsg.retained = 0;
+ 
+        sprintf(publishTopic, "%s2", MQTT_TOPIC_SEND);
+        int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+        if (rc != MQTTCLIENT_SUCCESS) {
+            printf("Failed to publish message, return code %d\n", rc);
+        } else {
+            printf("Published case 2 message to topic: %s\n", publishTopic);
+        }
+}
+
+void handle_case_6(){
+    printf("FUNCTION:- %s\n\n",__func__);
+    send_http_request("http://127.0.0.1/netsdk/video/input/channel/1", "GET", "", response, sizeof(response));
+    response[sizeof(response) - 1] = '\0';
+    printf("Raw HTTP Response: %s\n", response);
+
+    sanitize_response(response);
+    
+    MQTTClient_message pubmsg = MQTTClient_message_initializer;
+    pubmsg.payload = response;
+    pubmsg.payloadlen = (int)strlen(response);
+    pubmsg.qos = 0;
+    pubmsg.retained = 0;
+    sprintf(publishTopic, "%s6", MQTT_TOPIC_SEND);
+
+    int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+    if (rc != MQTTCLIENT_SUCCESS) {
+        printf("Failed to publish message, return code %d\n", rc);
+    } else {
+        printf("Published JSON response to topic: %s\n", publishTopic);
+    }
+    printf("Response: %s\n", response);
+}
+
+void handle_case_38(){
+    printf("FUNCTION:- %s\n\n",__func__);
+    send_http_request("http://127.0.0.1/netsdk/image", "GET", "", response, sizeof(response));
+    response[sizeof(response) - 1] = '\0';
+    printf("Raw HTTP Response: %s\n", response);
+
+    sanitize_response(response);
+    
+    MQTTClient_message pubmsg = MQTTClient_message_initializer;
+    pubmsg.payload = response;
+    pubmsg.payloadlen = (int)strlen(response);
+    pubmsg.qos = 0;
+    pubmsg.retained = 0;
+    sprintf(publishTopic, "%s38", MQTT_TOPIC_SEND);
+
+    int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+    if (rc != MQTTCLIENT_SUCCESS) {
+        printf("Failed to publish message, return code %d\n", rc);
+    } else {
+        printf("Published JSON response to topic: %s\n", publishTopic);
+    }
+    printf("Response: %s\n", response);
+}
+
+void handle_case_39(){
+    printf("FUNCTION:- %s\n\n",__func__);
+    send_http_request("http://127.0.0.1/netsdk/video/encode/channel/102", "GET", "", response, sizeof(response));
+    response[sizeof(response) - 1] = '\0';
+    printf("Raw HTTP Response: %s\n", response);
+
+    sanitize_response(response);
+    
+    MQTTClient_message pubmsg = MQTTClient_message_initializer;
+    pubmsg.payload = response;
+    pubmsg.payloadlen = (int)strlen(response);
+    pubmsg.qos = 0;
+    pubmsg.retained = 0;
+    sprintf(publishTopic, "%s39", MQTT_TOPIC_SEND);
+
+    int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+    if (rc != MQTTCLIENT_SUCCESS) {
+        printf("Failed to publish message, return code %d\n", rc);
+    } else {
+        printf("Published JSON response to topic: %s\n", publishTopic);
+    }
+    printf("Response: %s\n", response);
+}
+
+void handle_case_34() {
+    printf("Entering handle_case_34\n");
+
+    // Send HTTP request
+    int http_result = send_http_request("/Netsdk/Vmukti/DeviceInfo", "GET", " ", response, sizeof(response));
+    if (http_result != 0) {
+        printf("HTTP request failed with code: %d\n", http_result);
+        return;
+    }
+
+    response[sizeof(response) - 1] = '\0';  // Ensure null-termination
+    printf("Raw HTTP Response: %s\n", response);
+
+    sanitize_response(response);  // Sanitize if needed
+
+    // Prepare MQTT message
+    MQTTClient_message pubmsg = MQTTClient_message_initializer;
+    pubmsg.payload = response;
+    pubmsg.payloadlen = (int)strlen(response);
+    pubmsg.qos = 0;
+    pubmsg.retained = 0;
+
+    // Publish message
+    sprintf(publishTopic, "%s0", MQTT_TOPIC_SEND);
+    int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+    if (rc != MQTTCLIENT_SUCCESS) {
+        printf("Failed to publish message, return code %d\n", rc);
+    } else {
+        printf("Published JSON response to topic: %s\n", publishTopic);
+    }
+
+    printf("Exiting handle_case_0\n");
+}
+
 int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_message *message) {
-    char response[4096];
     char *caseValue = topicName + strlen(MQTT_TOPIC_RECEIVE); // Offset the topic to get the case number
     MQTTClient client = (MQTTClient)context;  // Use the context passed from the main function
     
@@ -780,10 +589,9 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
     switch (atoi(caseValue)) {
         case 0: {
             printf("Handling case 0\n");
-            printf("Keep Alive!....\n");
 
             // Determine the current status from the message payload
-            char *current_status = strstr((char *)message->payload, "status: online") ? "online" : "offline";
+            const char *current_status = strstr((char *)message->payload, "status: online") ? "online" : "offline";
             printf("current_status: %s\n", current_status);
 
             static char *last_status = NULL; // Track the last known status
@@ -848,7 +656,6 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                     } else {
                         printf("P2Pambicam process restarted successfully.\n");
                     }
-
                 } else {
                     // If the status is online, ensure the process is running
                     printf("Status changed to online. Running P2Pambicam process...\n");
@@ -879,20 +686,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s2", MQTT_TOPIC_SEND);
 
@@ -913,7 +720,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -932,20 +739,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -964,20 +771,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -996,20 +803,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1020,8 +827,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 printf("Published JSON response to topic: %s\n", publishTopic);
             }
             printf("Response: %s\n", response);
-            update_vid1data_json(response);
-
+        
             break;
         }
         case 7: {
@@ -1030,20 +836,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1062,20 +868,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1090,24 +896,24 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
         }
         case 9: {
             printf("Handling case 9\n");
-            send_http_request("/netsdk/system/time", "GET", "", response, sizeof(response));
+            send_http_request("/netsdk/system/time/localTime", "GET", "", response, sizeof(response));
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1126,20 +932,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1158,20 +964,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1190,20 +996,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1226,7 +1032,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1248,7 +1054,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1270,7 +1076,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1292,7 +1098,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1314,7 +1120,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0; 
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1336,7 +1142,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1355,20 +1161,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1387,20 +1193,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1411,18 +1217,6 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 printf("Published JSON response to topic: %s\n", publishTopic);
             }
             printf("Response: %s\n", response);
-            if (http_request_status == 0)
-            {
-                send_http_request("http://127.0.0.1/netsdk/video/input/channel/1", "GET", "", response, sizeof(response));
-                response[sizeof(response) - 1] = '\0';
-            
-                // Sanitize the response if needed
-                sanitize_response(response);
-                update_vid1data_json(response);
-            } 
-            else {
-                printf("Failed to execute PUT request\n");
-            }
             break;
             }
         case 21:{
@@ -1431,20 +1225,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1455,148 +1249,10 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 printf("Published JSON response to topic: %s\n", publishTopic);
             }
             printf("Response: %s\n", response);
-
-            if (http_request_status == 0)
-            {
-                send_http_request("http://127.0.0.1/netsdk/image", "GET", "", response, sizeof(response));
-                response[sizeof(response) - 1] = '\0';
-            
-                // Sanitize the response if needed
-                sanitize_response(response);
-                update_imagedata_json(response);
-            } 
-            else {
-                printf("Failed to execute PUT request\n");
-            }
-
             break;
-            }
+        }
         case 22:{
             printf("Handling case 22\n");
-            send_http_request("http://127.0.0.1/netsdk/video/encode/channel/101", "PUT", (char *)message->payload, response, sizeof(response));
-            response[sizeof(response) - 1] = '\0';
-            printf("Raw HTTP Response: %s\n", response);
-
-            // Sanitize the response if needed
-            sanitize_response(response);
-
-            // Print the JSON formatted response (no need to wrap it again)
-            printf("JSON Response: %s\n", response);
-
-            // Prepare the MQTT message with the raw JSON response
-            MQTTClient_message pubmsg = MQTTClient_message_initializer;
-            pubmsg.payload = response;
-            pubmsg.payloadlen = (int)strlen(response);
-            pubmsg.qos = 0;
-            pubmsg.retained = 0;
-
-            // Publish the JSON response to the MQTT topic
-            
-            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
-
-            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
-            if (rc != MQTTCLIENT_SUCCESS) {
-                printf("Failed to publish message, return code %d\n", rc);
-            } else {
-                printf("Published JSON response to topic: %s\n", publishTopic);
-            }
-            printf("Response: %s\n", response);
-            break;}
-        case 23:{
-            printf("Handling case 23\n");
-            send_http_request("http://127.0.0.1/netsdk/system/time/ntp", "PUT", (char *)message->payload, response, sizeof(response));
-            response[sizeof(response) - 1] = '\0';
-            printf("Raw HTTP Response: %s\n", response);
-
-            // Sanitize the response if needed
-            sanitize_response(response);
-
-            // Print the JSON formatted response (no need to wrap it again)
-            printf("JSON Response: %s\n", response);
-
-            // Prepare the MQTT message with the raw JSON response
-            MQTTClient_message pubmsg = MQTTClient_message_initializer;
-            pubmsg.payload = response;
-            pubmsg.payloadlen = (int)strlen(response);
-            pubmsg.qos = 0;
-            pubmsg.retained = 0;
-
-            // Publish the JSON response to the MQTT topic
-            
-            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
-
-            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
-            if (rc != MQTTCLIENT_SUCCESS) {
-                printf("Failed to publish message, return code %d\n", rc);
-            } else {
-                printf("Published JSON response to topic: %s\n", publishTopic);
-            }
-            printf("Response: %s\n", response);
-            break;}
-        case 24:{
-            printf("Handling case 24\n");
-            send_http_request("http://127.0.0.1/NetSDK/Video/motionDetection/channel/1", "PUT", (char *)message->payload, response, sizeof(response));
-            response[sizeof(response) - 1] = '\0';
-            printf("Raw HTTP Response: %s\n", response);
-
-            // Sanitize the response if needed
-            sanitize_response(response);
-
-            // Print the JSON formatted response (no need to wrap it again)
-            printf("JSON Response: %s\n", response);
-
-            // Prepare the MQTT message with the raw JSON response
-            MQTTClient_message pubmsg = MQTTClient_message_initializer;
-            pubmsg.payload = response;
-            pubmsg.payloadlen = (int)strlen(response);
-            pubmsg.qos = 0;
-            pubmsg.retained = 0;
-
-            // Publish the JSON response to the MQTT topic
-            
-            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
-
-            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
-            if (rc != MQTTCLIENT_SUCCESS) {
-                printf("Failed to publish message, return code %d\n", rc);
-            } else {
-                printf("Published JSON response to topic: %s\n", publishTopic);
-            }
-            printf("Response: %s\n", response);
-            break;}
-        case 25:{
-            printf("Handling case 25\n");
-            send_http_request("http://127.0.0.1/NetSdk/V2/Alarm", "PUT", (char *)message->payload, response, sizeof(response));
-            response[sizeof(response) - 1] = '\0';
-            printf("Raw HTTP Response: %s\n", response);
-
-            // Sanitize the response if needed
-            sanitize_response(response);
-
-            // Print the JSON formatted response (no need to wrap it again)
-            printf("JSON Response: %s\n", response);
-
-            // Prepare the MQTT message with the raw JSON response
-            MQTTClient_message pubmsg = MQTTClient_message_initializer;
-            pubmsg.payload = response;
-            pubmsg.payloadlen = (int)strlen(response);
-            pubmsg.qos = 0;
-            pubmsg.retained = 0;
-
-            // Publish the JSON response to the MQTT topic
-            
-            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
-
-            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
-            if (rc != MQTTCLIENT_SUCCESS) {
-                printf("Failed to publish message, return code %d\n", rc);
-            } else {
-                printf("Published JSON response to topic: %s\n", publishTopic);
-            }
-            printf("Response: %s\n", response);
-            break;}
-        case 26:{
-            printf("Handling case 26\n");
             char *response2="{\"Data\": \"not supported in your product\"}";
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response2;
@@ -1604,7 +1260,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1615,27 +1271,146 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 printf("Published JSON response to topic: %s\n", publishTopic);
             }
             printf("{Data: not supported in your product}");
-            break;}
-        case 27:{
-            printf("Handling case 27\n");
-            send_http_request("http://127.0.0.1/NetSDK/Video/humanDetect", "PUT", (char *)message->payload, response, sizeof(response));
+            break;
+        }
+        case 23:{
+            printf("Handling case 23\n");
+            send_http_request("http://127.0.0.1/netsdk/system/time/ntp", "PUT", (char *)message->payload, response, sizeof(response));
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("Response: %s\n", response);
+            break;
+        }
+        case 24:{
+            printf("Handling case 24\n");
+            send_http_request("http://127.0.0.1/NetSDK/Video/motionDetection/channel/1", "PUT", (char *)message->payload, response, sizeof(response));
+            response[sizeof(response) - 1] = '\0';
+            printf("Raw HTTP Response: %s\n", response);
+
+        
+            sanitize_response(response);
+
+           
+            printf("JSON Response: %s\n", response);
+
+            
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("Response: %s\n", response);
+            break;
+        }
+        case 25:{
+            printf("Handling case 25\n");
+            send_http_request("http://127.0.0.1/NetSdk/V2/Alarm", "PUT", (char *)message->payload, response, sizeof(response));
+            response[sizeof(response) - 1] = '\0';
+            printf("Raw HTTP Response: %s\n", response);
+
+        
+            sanitize_response(response);
+
+           
+            printf("JSON Response: %s\n", response);
+
+            
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("Response: %s\n", response);
+            break;
+        }
+        case 26:{
+            printf("Handling case 26\n");
+            char *response2="{\"Data\": \"not supported in your product\"}";
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("{Data: not supported in your product}");
+            break;
+        }
+        case 27:{
+            printf("Handling case 27\n");
+            send_http_request("http://127.0.0.1/NetSDK/Video/humanDetect", "PUT", (char *)message->payload, response, sizeof(response));
+            response[sizeof(response) - 1] = '\0';
+            printf("Raw HTTP Response: %s\n", response);
+
+        
+            sanitize_response(response);
+
+           
+            printf("JSON Response: %s\n", response);
+
+            
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1657,7 +1432,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1668,7 +1443,8 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 printf("Published JSON response to topic: %s\n", publishTopic);
             }
             printf("{Data: not supported in your product}");
-            break;}
+            break;
+        }
         case 29:{
             printf("Handling case 29\n");
             char *response2="{\"Data\": \"not supported in your product\"}";
@@ -1678,7 +1454,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1689,7 +1465,8 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 printf("Published JSON response to topic: %s\n", publishTopic);
             }
             printf("{Data: not supported in your product}");
-            break;}
+            break;
+        }
         case 30:{
             printf("Handling case 30\n");
             char *response2="{\"Data\": \"not supported in your product\"}";
@@ -1698,8 +1475,6 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.payloadlen = (int)strlen(response2);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
-
-            // Publish the JSON response to the MQTT topic
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1721,7 +1496,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1743,7 +1518,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1782,20 +1557,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1811,21 +1586,17 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
         case 35: {
             printf("Handling case 35\n");
 
-            // Load the config.json content
             const char* response2 = load_config();
             if (response2 == NULL) {
                 printf("Failed to load config.json\n");
-                break;  // Exit case if the config couldn't be loaded
+                break;  
             }
 
-            // Prepare the MQTT message with the loaded config data
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
-            pubmsg.payload = (void*)response2;  // Use the config content as payload
-            pubmsg.payloadlen = (int)strlen(response2);  // Set payload length
+            pubmsg.payload = (void*)response2;  
+            pubmsg.payloadlen = (int)strlen(response2);  
             pubmsg.qos = 0;
             pubmsg.retained = 0;
-
-            // Publish the config.json content to the MQTT topic
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1836,8 +1607,6 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 printf("Published config.json content to topic: %s\n", publishTopic);
             }
 
-            // // Free the memory allocated for config data
-            // free((void*)response2);
             break;
         }
         case 36: {
@@ -1858,15 +1627,14 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             char* url = (char *)message->payload;
             printf("Received URL: %s\n", url);
 
-            // Remove existing file if it exists
             if (access("/tmp/ambicam.tar.gz", F_OK) == 0) {
                 printf("Existing file found. Removing /tmp/ambicam.tar.gz...\n");
                 system("rm -f /tmp/ambicam.tar.gz");
             }
 
-            // Download the new file
             char wget_command[512];
-            snprintf(wget_command, sizeof(wget_command), "wget -P /tmp/ %s", url);
+            //snprintf(wget_command, sizeof(wget_command), "wget -P /tmp/ %s", url);
+            snprintf(wget_command, sizeof(wget_command), "wget --user=prong.arcisai.io --password='Raptor@0' -P /tmp/ %s", url);
             if (system(wget_command) != 0) {
                 const char* response = "Download failed";
                 publish_mqtt_message(client, response, caseValueInt);
@@ -1878,7 +1646,6 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
 
             printf("Creating and executing shell script...\n");
             
-            // Create the shell script file
             FILE *script_file = fopen("/tmp/OTA.sh", "w");
             if (script_file == NULL) {
                 printf("Failed to create shell script file.\n");
@@ -1886,7 +1653,6 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 break;
             }
 
-            // Write the shell script content to the file
             fprintf(script_file, 
                 "cd /tmp && "
                 "tar -xvf /tmp/ambicam.tar.gz > /tmp/tar_output.log 2>&1 && "
@@ -1915,14 +1681,12 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             
             fclose(script_file);
 
-            // Make the script executable
             if (system("chmod +x /tmp/OTA.sh") != 0) {
                 printf("Failed to make shell script executable.\n");
                 publish_mqtt_message(client, "Shell script chmod failed", caseValueInt);
                 break;
             }
 
-            // Execute the shell script
             if (system("/tmp/OTA.sh") != 0) {
                 publish_mqtt_message(client, "Shell script execution failed", caseValueInt);
                 break;
@@ -1930,13 +1694,13 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             
             printf("Shell script executed successfully.\n");
 
-            // Reboot the system
             printf("Rebooting the system...\n");
             if (system("reboot") != 0) {
                 publish_mqtt_message(client, "Reboot failed", caseValueInt);
             }
 
             break;
+        }
         case 37: {
             printf("Handling case 37\n");
             const char* response = get_system_info();
@@ -1954,20 +1718,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -1978,8 +1742,6 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 printf("Published JSON response to topic: %s\n", publishTopic);
             }
             printf("Response: %s\n", response);
-            update_imagedata_json(response);
-
             break;
         }
         case 39: {
@@ -1988,20 +1750,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -2011,24 +1773,25 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             } else {
                 printf("Published JSON response to topic: %s\n", publishTopic);
             }
-            printf("Response: %s\n", response);
-            update_vid102data_json(response);
-
+            printf("Response: %s\n", response);            
             break;
         }
         case 40: {
             printf("Handling case 40\n");
-            send_http_request("http://127.0.0.1/netsdk/video/encode/channel/102", "PUT", "", response, sizeof(response));
+            const char *ip = "127.0.0.1";
+            int port = 80;
+            const char *url = "/netsdk/video/encode/channel/102";
+            const char *method = "PUT";
+
+            send_http_request_case40(ip, port, url, method, (char *)message->payload);
+            
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
-            printf("JSON Response: %s\n", response);
-
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
@@ -2042,18 +1805,6 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
                 printf("Failed to publish message, return code %d\n", rc);
             } else {
                 printf("Published JSON response to topic: %s\n", publishTopic);
-            }
-            printf("Response: %s\n", response);
-            if (http_request_status == 0)
-            {
-                send_http_request("http://127.0.0.1/netsdk/video/encode/channel/102", "GET", "", response, sizeof(response));
-                response[sizeof(response) - 1] = '\0';
-                // Sanitize the response if needed
-                sanitize_response(response);
-                update_vid102data_json(response);
-            } 
-            else {
-                printf("Failed to execute PUT request\n");
             }
             break;
         }
@@ -2063,17 +1814,17 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -2090,10 +1841,10 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             send_http_request("http://127.0.0.1/netsdk/audio/encode/channel/101", "GET", (char *)message->payload, response, sizeof(response));
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
@@ -2117,20 +1868,20 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             response[sizeof(response) - 1] = '\0';
             printf("Raw HTTP Response: %s\n", response);
 
-            // Sanitize the response if needed
+        
             sanitize_response(response);
 
-            // Print the JSON formatted response (no need to wrap it again)
+           
             printf("JSON Response: %s\n", response);
 
-            // Prepare the MQTT message with the raw JSON response
+            
             MQTTClient_message pubmsg = MQTTClient_message_initializer;
             pubmsg.payload = response;
             pubmsg.payloadlen = (int)strlen(response);
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -2152,7 +1903,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -2174,7 +1925,7 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             pubmsg.qos = 0;
             pubmsg.retained = 0;
 
-            // Publish the JSON response to the MQTT topic
+            
             
             sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
 
@@ -2187,7 +1938,612 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             printf("{Data: not supported in your product}");
             break;
         }
-    }
+        case 46: {
+            printf("Handling case 46\n");  
+            char *response2="{\"Data\": \"not supported in your product\"}";
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("{Data: not supported in your product}");
+            break;
+        }
+        case 47: {
+            printf("Handling case 47\n");  
+            char *response2="{\"Data\": \"not supported in your product\"}";
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("{Data: not supported in your product}");
+            break;
+        }
+        case 48: {
+            printf("Handling case 48\n");
+
+            size_t payloadSize = (size_t)message->payloadlen + 1;
+            char *payloadBuffer = (char *)malloc(payloadSize);
+            if (!payloadBuffer) {
+                fprintf(stderr, "Failed to allocate memory for payload\n");
+                break;
+            }
+
+            strncpy(payloadBuffer, (char *)message->payload, payloadSize - 1);
+            payloadBuffer[payloadSize - 1] = '\0'; 
+
+            send_http_request("/netsdk/R.SearchRecord", "PUT", payloadBuffer, response, sizeof(response));
+
+            response[sizeof(response) - 1] = '\0';
+            printf("Raw HTTP Response: %s\n", response);
+
+            sanitize_response(response);
+
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0; 
+            pubmsg.retained = 0;
+
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+
+            free(payloadBuffer);
+            break;
+        }
+        case 49: {
+            printf("Handling case 49\n");
+
+            size_t payloadSize = (size_t)message->payloadlen + 1; 
+            char *payloadBuffer = (char *)malloc(payloadSize);
+            if (!payloadBuffer) {
+                fprintf(stderr, "Failed to allocate memory for payload\n");
+                break;
+            }
+
+            strncpy(payloadBuffer, (char *)message->payload, payloadSize - 1);
+            payloadBuffer[payloadSize - 1] = '\0';
+
+            char username[50] = {0};
+            char password[50] = {0};
+            sscanf(payloadBuffer, "{\"username\":\"%[^\"]\",\"password\":\"%[^\"]\"}", username, password);
+
+            free(payloadBuffer);
+
+            char url[512] = {0};
+            snprintf(url, sizeof(url),
+                    "http://127.0.0.1/user/add_user.xml?username=admin&password=&content="
+                    "<user><add_user name=\"%s\" password=\"%s\" admin=\"\" premit_live=\"yes\" premit_setting=\"\" premit_playback=\"\"/></user>&_=1730018160286",
+                    username, password);
+
+            char *response2 = "{\"Data\": \"User creat successfully!\"}";
+
+            int httpResult = send_http_request(url, "GET", (char *)message->payload, response, sizeof(response));
+            if (httpResult != 0) {
+                fprintf(stderr, "HTTP request failed\n");
+                break;
+            }
+
+            response[sizeof(response) - 1] = '\0';
+            printf("Raw HTTP Response: %s\n", response);
+
+            sanitize_response(response);
+
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0; 
+            pubmsg.retained = 0;
+
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+
+            break;
+        }
+        case 50: {
+            printf("Handling case 50\n");
+
+            size_t payloadSize = (size_t)message->payloadlen + 1; 
+            char *payloadBuffer = (char *)malloc(payloadSize);
+            if (!payloadBuffer) {
+                fprintf(stderr, "Failed to allocate memory for payload\n");
+                break;
+            }
+
+            
+            strncpy(payloadBuffer, (char *)message->payload, payloadSize - 1);
+            payloadBuffer[payloadSize - 1] = '\0'; 
+
+            char username[50] = {0};
+            sscanf(payloadBuffer, "{\"username\":\"%[^\"]\"}", username);
+
+            free(payloadBuffer);
+
+            char url[512] = {0};
+            snprintf(url, sizeof(url),
+             "http://127.0.0.1/user/del_user.xml?username=admin&password=your_password&content="
+             "<user><del_user name=\"%s\"/></user>&_=1730018160286",username);
+
+            char response[1024] = {0};
+
+            int httpResult = send_http_request(url, "GET", (char *)message->payload, response, sizeof(response));
+            if (httpResult != 0) {
+                fprintf(stderr, "HTTP request failed\n");
+                break;
+            }
+
+            char *response2 = "{\"Data\": \"User Deleted Successfully!\"}";
+
+            response[sizeof(response) - 1] = '\0';
+            printf("Raw HTTP Response: %s\n", response);
+
+            sanitize_response(response);
+
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0; 
+            pubmsg.retained = 0;
+
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+
+            break;
+        }
+        case 51:{
+            printf("Handling case 51\n");
+            char *response2="{\"Data\": \"not supported in your product\"}";
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            break;
+        }
+        case 52: {
+            printf("Handling case 52\n");  
+            char *response2="{\"Data\": \"not supported in your product\"}";
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("{Data: not supported in your product}");
+            break;
+        }
+        case 53: {
+            printf("Handling case 53\n");  
+            char *response2="{\"Data\": \"not supported in your product\"}";
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("{Data: not supported in your product}");
+            break;
+        }
+        case 54: {
+            printf("Handling case 54\n");  
+            char *response2="{\"Data\": \"not supported in your product\"}";
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("{Data: not supported in your product}");
+            break;
+        }
+        case 55: {
+            printf("Handling case 55\n");  
+            char *response2="{\"Data\": \"not supported in your product\"}";
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response2;
+            pubmsg.payloadlen = (int)strlen(response2);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            
+            
+            sprintf(publishTopic, "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("{Data: not supported in your product}");
+            break;
+        }
+        case 56: {
+            static FILE *audio_file = NULL;  
+            static size_t total_bytes_written = 0;
+
+            if (!audio_file) {
+                audio_file = fopen("/mny/mtd/ipc/ambicam/received_audio.wav", "wb");            
+                if (!audio_file) {
+                    perror("Failed to open audio file for writing");            
+                    break;            
+                }            
+                printf("Audio file opened for writing: received_audio.wav\n");
+            }            
+            
+            printf("Handling case 56: Writing audio chunk to file\n");            
+            
+            size_t bytes_written = fwrite(message->payload, 1, message->payloadlen, audio_file);
+            if (bytes_written != message->payloadlen) {
+                perror("Failed to write complete chunk to file");
+                fclose(audio_file);
+                audio_file = NULL;  
+                break;
+            }
+
+            total_bytes_written += bytes_written;
+            printf("Wrote %zu bytes to audio file, total: %zu bytes\n", bytes_written, total_bytes_written);
+
+            printf("audio recevice!\n\n\n\n\n\n");
+            if (strcmp((char *)message->payload, "Streamend") == 0) {
+                fclose(audio_file);
+                audio_file = NULL;
+                printf("Audio stream ended due to zero-length payload. File closed.\n");
+
+                const char *command = "/mny/mtd/ipc/ambicam/VSPL_TWOWAYTALK";
+                
+                int ret = system(command);
+                
+                sleep(1);
+
+                if (ret == -1) {    
+                    perror("Error executing command");
+                    break;
+                } else {        
+                    printf("Command executed with return value: %d\n", ret);
+                }
+                break;
+            }
+            break;
+        }
+        case 57: {         
+            //copy the buzzer sound in to the received_audio.wav
+            system("cp /mny/mtd/ipc/ambicam/alarm.wav /mny/mtd/ipc/ambicam/received_audio.wav");
+            //create audio commnad!
+            const char *command = "/mny/mtd/ipc/ambicam/VSPL_TWOWAYTALK"; 
+            int ret = system(command);
+            sleep(1);
+            if (ret == -1) {    
+                perror("Error executing command");
+                break;
+            } else {        
+                printf("Command executed with return value: %d\n", ret);
+            }
+            break;
+        }
+        case 58:{
+            printf("Handling case 58\n");
+            send_http_request("/netsdk/system/time/ntp", "GET", "", response, sizeof(response));
+            response[sizeof(response) - 1] = '\0';
+            printf("Raw HTTP Response: %s\n", response);
+
+            sanitize_response(response);
+
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+            
+            snprintf(publishTopic, sizeof(publishTopic), "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+            printf("Response: %s\n", response);
+            break;
+        }
+        case 59: {
+            printf("Handling case 59\n");
+            send_http_request("/NetSDK/System/time/timeZone", "PUT", (char *)message->payload, response, sizeof(response));
+            response[sizeof(response) - 1] = '\0';  
+            printf("Raw HTTP Response: %s\n", response);
+
+            sanitize_response(response);
+            
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            snprintf(publishTopic, sizeof(publishTopic), "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+
+            break;
+        }
+        case 60: {
+            printf("Handling case 60\n");
+            send_http_request("/NetSDK/System/time/localTime", "PUT", (char *)message->payload, response, sizeof(response));
+            response[sizeof(response) - 1] = '\0';  
+            printf("Raw HTTP Response: %s\n", response);
+
+            sanitize_response(response);
+            
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+            
+            snprintf(publishTopic, sizeof(publishTopic), "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+
+            break;
+        }
+        case 61: {
+            printf("Handling case 61\n");
+            send_http_request("/NetSDK/System/time/timeZone", "GET", (char *)message->payload, response, sizeof(response));
+            response[sizeof(response) - 1] = '\0';  
+            printf("Raw HTTP Response: %s\n", response);
+
+            sanitize_response(response);
+            
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            snprintf(publishTopic, sizeof(publishTopic), "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+
+            break;
+        }
+        case 62: {
+            printf("Handling case 62\n");
+
+            // STEP 1: Write response to config.json
+            FILE *fp = fopen("/mny/mtd/ipc/ambicam/config.json", "w");
+            if (fp == NULL) {
+                perror("Error opening config.json for writing");
+            } else {
+                fprintf(fp, "%s", response);
+                fclose(fp);
+                printf("Written response to /mny/mtd/ipc/ambicam/config.json\n");
+            }
+
+            // STEP 2: Continue publishing response to MQTT
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            snprintf(publishTopic, sizeof(publishTopic), "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+
+            break;
+        }
+        case 63: {
+            printf("Handling case 63: Uploading firmware via socket\n");
+        
+            const char *upload_ip = "127.0.0.1";
+            const int upload_port = 80;
+            const char *file_path = "IPC-VMUKTI_20241015_ETSV822_4_2_4_16_r_test01(2).rom";
+            const char *boundary = "----geckoformboundary9c441ee28da354c5c2458e759391c585";
+        
+            // HTTP request buffers
+            char request_header[2048], boundary_start[1024], boundary_end[256], http_response[4096];
+        
+            FILE *fp = fopen(file_path, "rb");
+            if (!fp) {
+                snprintf(response, sizeof(response), "{\"status\":\"fail\",\"error\":\"File not found\"}");
+                goto PUBLISH_RESPONSE;
+            }
+        
+            // Get file size
+            fseek(fp, 0, SEEK_END);
+            long file_size = ftell(fp);
+            rewind(fp);
+        
+            // Create multipart headers
+            snprintf(boundary_start, sizeof(boundary_start),
+                "--%s\r\n"
+                "Content-Disposition: form-data; name=\"Filename\"\r\n\r\n"
+                "%s\r\n"
+                "--%s\r\n"
+                "Content-Disposition: form-data; name=\"Filedata\"; filename=\"%s\"\r\n"
+                "Content-Type: application/octet-stream\r\n\r\n",
+                boundary, file_path, boundary, file_path);
+        
+            snprintf(boundary_end, sizeof(boundary_end), "\r\n--%s--\r\n", boundary);
+        
+            long total_payload_size = strlen(boundary_start) + file_size + strlen(boundary_end);
+        
+            snprintf(request_header, sizeof(request_header),
+                "POST /cgi-bin/upload.cgi HTTP/1.1\r\n"
+                "Host: %s\r\n"
+                "User-Agent: SocketUploader\r\n"
+                "Content-Type: multipart/form-data; boundary=%s\r\n"
+                "Content-Length: %ld\r\n"
+                "Connection: close\r\n\r\n",
+                upload_ip, boundary, total_payload_size);
+        
+            // Create socket
+            int sock = socket(AF_INET, SOCK_STREAM, 0);
+            if (sock < 0) {
+                snprintf(response, sizeof(response), "{\"status\":\"fail\",\"error\":\"Socket creation failed\"}");
+                fclose(fp);
+                goto PUBLISH_RESPONSE;
+            }
+        
+            struct sockaddr_in server;
+            server.sin_family = AF_INET;
+            server.sin_port = htons(upload_port);
+            inet_pton(AF_INET, upload_ip, &server.sin_addr);
+        
+            if (connect(sock, (struct sockaddr *)&server, sizeof(server)) < 0) {
+                snprintf(response, sizeof(response), "{\"status\":\"fail\",\"error\":\"Connect failed\"}");
+                close(sock);
+                fclose(fp);
+                goto PUBLISH_RESPONSE;
+            }
+        
+            // Send HTTP request parts
+            send(sock, request_header, strlen(request_header), 0);
+            send(sock, boundary_start, strlen(boundary_start), 0);
+        
+            // Send file data
+            char buffer[1024];
+            size_t read_bytes;
+            while ((read_bytes = fread(buffer, 1, sizeof(buffer), fp)) > 0) {
+                send(sock, buffer, read_bytes, 0);
+            }
+        
+            // Send closing boundary
+            send(sock, boundary_end, strlen(boundary_end), 0);
+        
+            // Receive response
+            int recv_len = recv(sock, http_response, sizeof(http_response) - 1, 0);
+            http_response[recv_len > 0 ? recv_len : 0] = '\0';
+        
+            fclose(fp);
+            close(sock);
+        
+            printf("HTTP Response:\n%s\n", http_response);
+        
+            // Build MQTT response
+            if (strstr(http_response, "200 OK")) {
+                snprintf(response, sizeof(response), "{\"status\":\"success\",\"message\":\"Firmware uploaded\"}");
+            } else {
+                snprintf(response, sizeof(response), "{\"status\":\"fail\",\"message\":\"Upload failed\"}");
+            }
+        
+        PUBLISH_RESPONSE:
+            // Publish result to MQTT
+            sanitize_response(response);  // optional: clean JSON if needed
+        
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+        
+            snprintf(publishTopic, sizeof(publishTopic), "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish MQTT message, rc = %d\n", rc);
+            } else {
+                printf("Published upload result to topic: %s\n", publishTopic);
+            }
+        
+            break;
+        }        
         default:
             printf("Unhandled case %d\n", atoi(caseValue));
             break;
@@ -2202,7 +2558,6 @@ void onConnectionLost(void *context, char *cause) {
     reconnect_and_subscribe();  // Call the reconnect function
 }
 
-// Function to reconnect and subscribe
 void reconnect_and_subscribe() {
     int rc;
     printf("Reconnecting process started...\n");
@@ -2243,8 +2598,10 @@ void reconnect_and_subscribe() {
     MQTTClient_subscribe(client, subscribeTopic, QOS);
 
     while (1) {
-        // Let the client loop to process MQTT messages
-        sleep(1);
+        handle_case_34();
+        sleep(60);  // Keep-alive interval
+        handle_case_0();  // Perform regular task
+        sleep(1); 
     }
     
 }
@@ -2271,77 +2628,164 @@ int execute_command(const char *command, char *output_buffer, size_t buffer_size
     return 0;  // Return success
 }
 
+int P2Pconfig_file(const char *NK_SNnumber){
+    const char *string_1 = NK_SNnumber;
+    char string_2[20];
+    int found_1 = 0, found_2 = 0 ;
+    sprintf(string_2,"RTSP-%s",NK_SNnumber);
+    printf("string_2 :- %s \n",string_2);
+    FILE *File = fopen(SAVE_PATH ,"r");
+    if (File == NULL){
+        printf("Failed to open config file\n");
+        return -1;
+    }
+    char line[100];
+    while (fgets(line, sizeof(line), File)!= NULL) {
+        if(strstr(line,string_1)!=NULL){
+            found_1 = 1;
+        }
+        if(fgets(line,sizeof(line),File) != NULL){
+            found_2 =1;
+        }
+        if(found_1 && found_2){
+            return 1; //return 1 when string match!
+        }
+    }
+    fclose(File);
+
+    return 0;//return 0 when string not match!
+}
+
+void cameraname_Change(){
+
+    printf("Function Name:- %s\n", __FUNCTION__);
+
+    const char channle[100] = "{\"channelName\": \"ARCIS AI\"}";
+
+    send_http_request("/netsdk/video/encode/channel/101", "PUT", channle, response, sizeof(response));
+    response[sizeof(response) - 1] = '\0';  
+    printf("Raw HTTP Response: %s\n", response);
+
+    sanitize_response(response);
+                
+}
+
 int main() {
     int rc;
+    pthread_t keep_alive_tid;  
     char NK_SNnumber[20];
+
     if (execute_command("NK_SNnumber get", NK_SNnumber, sizeof(NK_SNnumber)) != 0) {
         printf("Failed to execute command to get NK_SNnumber\n");
         return EXIT_FAILURE;
     }
-    snprintf(MQTT_CLIENT_ID, sizeof(MQTT_CLIENT_ID), "%s",NK_SNnumber);
-    printf("MQTT_CLIENT_ID: %s\n",MQTT_CLIENT_ID);
-    snprintf(MQTT_TOPIC_RECEIVE, sizeof(MQTT_TOPIC_RECEIVE), "torque/rx/%s/",NK_SNnumber);
+
+    size_t len = strlen(NK_SNnumber);
+    if (len > 0 && NK_SNnumber[len - 1] == '\n') {
+        NK_SNnumber[len - 1] = '\0';
+    }
+
+    snprintf(MQTT_CLIENT_ID, sizeof(MQTT_CLIENT_ID), "%s", NK_SNnumber);
+    printf("MQTT_CLIENT_ID: %s\n", MQTT_CLIENT_ID);
+    snprintf(MQTT_TOPIC_RECEIVE, sizeof(MQTT_TOPIC_RECEIVE), "torque/rx/%s/", NK_SNnumber);
     printf("MQTT_TOPIC_RECEIVE: %s\n", MQTT_TOPIC_RECEIVE);
     snprintf(MQTT_TOPIC_SEND, sizeof(MQTT_TOPIC_SEND), "torque/tx/%s/", NK_SNnumber);
     printf("MQTT_TOPIC_SEND: %s\n", MQTT_TOPIC_SEND);
-    
+
     MQTTClient_create(&client, MQTT_HOST, MQTT_CLIENT_ID, MQTTCLIENT_PERSISTENCE_NONE, NULL);
+   
+    ssl_opts.trustStore = CA_CERT;   
+    ssl_opts.keyStore = CLIENT_CERT;    
+    ssl_opts.privateKey = CLIENT_KEY;   
+    ssl_opts.verify = 1;
+    ssl_opts.sslVersion = MQTT_SSL_VERSION_DEFAULT; 
+    ssl_opts.enableServerCertAuth = 1;
 
     conn_opts.username = USERNAME;
     conn_opts.password = PASSWORD;
     conn_opts.keepAliveInterval = 60;
     conn_opts.cleansession = 1;
+    conn_opts.ssl = &ssl_opts; 
 
-    // Pass the client object as the context to use it in messageArrived callback
     MQTTClient_setCallbacks(client, client, onConnectionLost, messageArrived, NULL);
+
     if ((rc = MQTTClient_connect(client, &conn_opts)) != MQTTCLIENT_SUCCESS) {
         printf("Failed to connect, return code %d\n", rc);
-        exit(EXIT_FAILURE);
+        MQTTClient_destroy(&client);
+        return EXIT_FAILURE;
     }
+    printf("Connected to MQTT broker at %s\n", MQTT_HOST);
 
     char subscribeTopic[256];
-    sprintf(subscribeTopic, "%s#", MQTT_TOPIC_RECEIVE); // Add '#' wildcard to subscribe to all subtopics
-    MQTTClient_subscribe(client, subscribeTopic, QOS);
-
-    // Prepare the message to trigger case 1
-    char payload[] = "1"; // Trigger case 1
-    MQTTClient_message pubmsg = MQTTClient_message_initializer;
-    pubmsg.payload = payload;
-    pubmsg.payloadlen = (int)strlen(payload);
-    pubmsg.qos = 0;
-    pubmsg.retained = 0;
-
-    // Publish the message to the send topic
-    
-    sprintf(publishTopic, "%s1", MQTT_TOPIC_SEND); // Append 1 to the send topic
-    printf("pubmsg.payload: %s", (char *)pubmsg.payload);
-
-    rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
-    if (rc != MQTTCLIENT_SUCCESS) {
-        printf("Failed to publish message, return code %d\n", rc);
-    } else {
-        printf("Published message to trigger case 1 to topic: %s\n", publishTopic);
+    snprintf(subscribeTopic, sizeof(subscribeTopic), "%s#", MQTT_TOPIC_RECEIVE);  
+    if (MQTTClient_subscribe(client, subscribeTopic, QOS) != MQTTCLIENT_SUCCESS) {
+        printf("Failed to subscribe to topic: %s\n", subscribeTopic);
     }
 
-    // Initialize and make the PUT request based on vid102data.json
-    initialize_from_vid102data();
-    sleep (5);
-    // Initialize and make the PUT request based on vid1data.json
-    initialize_from_vid1data();
-    sleep (5);
-    // Initialize and make the PUT request based on vid1data.json
-    initialize_from_imagedata();
-    sleep (5);
-    // Wait for messages and print "Keep Alive" every few seconds
-    while (1) {
-        sleep(30);  // Sleep for 1 seconds, modify if you need different intervals
-        handle_case_0();
+    // if (pthread_create(&keep_alive_tid, NULL, keep_alive_thread, NULL) != 0) {
+    //     perror("Failed to create keep-alive thread");
+    //     return EXIT_FAILURE;
+    // }
+
+    //if (P2Pconfig_file(NK_SNnumber) == 0) {
+        char payload[] = "1";  
+        MQTTClient_message pubmsg = MQTTClient_message_initializer;
+        pubmsg.payload = payload;
+        pubmsg.payloadlen = (int)strlen(payload);
+        pubmsg.qos = QOS;
+        pubmsg.retained = 0;
+
+        snprintf(publishTopic, sizeof(publishTopic), "%s1", MQTT_TOPIC_SEND);  
+        printf("Publishing message: %s to topic: %s\n", payload, publishTopic);
+
+        rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+        if (rc != MQTTCLIENT_SUCCESS) {
+            printf("Failed to publish message, return code %d\n", rc);
+        } else {
+            printf("Published message to trigger case 1 to topic: %s\n", publishTopic);
+        }
+    // } else {
+    //     printf("\n\nFile content is correct! No need to request a new .ini file from broker.\n\n");
+    // }
+
+    cameraname_Change();
+    printf("Calling handle_case_6()\n");
+    handle_case_6();
+    printf("Completed handle_case_6()\n");
+
+    sleep(5);
+
+    printf("Calling handle_case_38()\n");
+    handle_case_38();
+    printf("Completed handle_case_38()\n");
+
+    sleep(5);
+
+    printf("Calling handle_case_39()\n");
+    handle_case_39();
+    printf("Completed handle_case_39()\n");
+
+    sleep(5);
+
+    printf("Calling handle_case_2()\n");
+    handle_case_2();
+    printf("Completed handle_case_2()\n");
+
+    sleep(5);
+
+
+    // Join the keep-alive thread to allow cleanup if the main program exits
+    //pthread_join(keep_alive_tid, NULL);
+     while (1) {
+        handle_case_34();
+        sleep(60);  // Keep-alive interval
+        handle_case_0();  // Perform regular task
+        sleep(1); 
     }
-    // Disconnect client
+
     printf("Disconnecting...\n");
     MQTTClient_disconnect(client, TIMEOUT);
     MQTTClient_destroy(&client);
 
     return EXIT_SUCCESS;
 }
-

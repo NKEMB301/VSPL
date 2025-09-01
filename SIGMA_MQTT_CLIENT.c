@@ -10,14 +10,14 @@
 #include <netdb.h>
 #include "cJSON.h" 
 
-#include <sys/types.h>  // For data types like pid_t
-#include <sys/wait.h>   // For waitpid() and WNOHANG
+#include <sys/types.h>  
+#include <sys/wait.h>   
 
-#define MQTT_HOST "tcp://prong.arcisai.io:1883"
+// #define MQTT_HOST "tcp://prong.arcisai.io:1883"
 #define SAVE_PATH "/etc/jffs2/ambicam/P2Pambicam_min.ini"
 #define STREM_CONFIG "/etc/jffs2/ambicam/config.json"
-#define USERNAME "Torque"
-#define PASSWORD "Raptor@0"
+// #define USERNAME "Torque"
+// #define PASSWORD "Raptor@0"
 #define JSON_BUFFER_SIZE 2048
 #define BUFFER_SIZE 4096
 #define RECONNECT_INTERVAL 5
@@ -28,6 +28,10 @@
 #define SERVER_PORT 80         
 #define CHUNK_SIZE 180         
 #define ABUFFER_SIZE 1024   
+
+#define CA_CERT         "/etc/jffs2/ambicam/vmukti.ca"      
+#define CLIENT_CERT     "/etc/jffs2/ambicam/client.crt" 
+#define CLIENT_KEY      "/etc/jffs2/ambicam/client.key"  
 
 void reconnect_and_subscribe();
 int send_http_request(const char *url, const char *method, const char *body, char *response, size_t response_size);
@@ -43,8 +47,50 @@ int inifile_COUNT = 0;
 char response[8192];
 char NK_SNnumber[50];
 
+char MQTT_GLOBAL_TOPIC_RECEIVE[50];
+char MQTT_GLOBAL_TOPIC_SEND[50];
+char MQTT_HOST[128];
+char USERNAME[64];
+char PASSWORD[64];
+
 MQTTClient client;
 MQTTClient_connectOptions conn_opts = MQTTClient_connectOptions_initializer;
+void handle_case_34();
+int load_mqtt_config(const char *filename) {
+    FILE *fp = fopen(filename, "r");
+    if (!fp) {
+        perror("Failed to open config.json");
+        return -1;
+    }
+
+    char buffer[1024];
+    size_t read_size = fread(buffer, 1, sizeof(buffer) - 1, fp);
+    fclose(fp);
+    buffer[read_size] = '\0';
+
+    cJSON *json = cJSON_Parse(buffer);
+    if (!json) {
+        printf("Error parsing JSON\n");
+        return -1;
+    }
+
+    cJSON *broker = cJSON_GetObjectItem(json, "mqttUrl");
+    cJSON *username = cJSON_GetObjectItem(json, "username");
+    cJSON *password = cJSON_GetObjectItem(json, "password");
+
+    if (!broker || !username || !password) {
+        printf("Missing broker/username/password in JSON\n");
+        cJSON_Delete(json);
+        return -1;
+    }
+
+    snprintf(MQTT_HOST, sizeof(MQTT_HOST), "%s", broker->valuestring);
+    snprintf(USERNAME, sizeof(USERNAME), "%s", username->valuestring);
+    snprintf(PASSWORD, sizeof(PASSWORD), "%s", password->valuestring);
+
+    cJSON_Delete(json);
+    return 0;
+}
 
 int perform_handshake(int sockfd) {
     const char *handshake_request = 
@@ -696,11 +742,14 @@ void publish_mqtt_message(MQTTClient client, const char* message, int caseValue)
 }
 
 int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_message *message) {
-    char *caseValue = topicName + strlen(MQTT_TOPIC_RECEIVE); 
-    MQTTClient client = (MQTTClient)context;  
+    char *caseValue = NULL;  
 
-    printf("Raw topicName: %s\n", topicName);
-    printf("Raw payload: %s\n", (char *)message->payload);
+    if (strncmp(topicName, MQTT_TOPIC_RECEIVE, strlen(MQTT_TOPIC_RECEIVE)) == 0) {
+        caseValue = topicName + strlen(MQTT_TOPIC_RECEIVE);  
+    }
+    else if (strncmp(topicName, "torque/rx/all/", strlen("torque/rx/all/")) == 0) {
+        caseValue = topicName + strlen("torque/rx/all/");  
+    }
 
     if (caseValue && strlen(caseValue) > 0) {
         printf("Received message on %s: %s\n", caseValue, (char *)message->payload);
@@ -1743,8 +1792,8 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             }
 
             char wget_command[512];
-            //snprintf(wget_command, sizeof(wget_command), "wget -P /tmp/ %s", url);
-            snprintf(wget_command, sizeof(wget_command), "wget --user=prong.arcisai.io --password='Raptor@0' -P /tmp/ %s", url);
+            snprintf(wget_command, sizeof(wget_command), "wget -P /tmp/ %s", url);
+            //snprintf(wget_command, sizeof(wget_command), "wget --user=prong.arcisai.io --password='Raptor@0' -P /tmp/ %s", url);
             if (system(wget_command) != 0) {
                 const char* response = "Download failed";
                 publish_mqtt_message(client, response, caseValueInt);
@@ -2602,6 +2651,138 @@ int messageArrived(void *context, char *topicName, int topicLen, MQTTClient_mess
             break;
         }
         case 62: {
+            // Validate input payload
+            if (message == NULL || message->payload == NULL || message->payloadlen <= 0) {
+                printf("Invalid payload for case 62\n");
+                break;
+            }
+
+            // STEP 1: Write payload to config.json
+            FILE *fp = fopen(STREM_CONFIG, "w");
+            if (fp == NULL) {
+                perror("Error opening config.json for writing");
+                break;
+            }
+
+            size_t written = fwrite(message->payload, 1, message->payloadlen, fp);
+            fclose(fp);
+
+            if (written != (size_t)message->payloadlen) {
+                printf("Failed to write full payload to config.json (written %zu bytes)\n", written);
+                break;
+            }
+
+            printf("config.json updated successfully.\n");
+
+            // STEP 2: Prepare response message
+            memset(response, 0, sizeof(response));
+            snprintf(response, sizeof(response) - 1, "{\"status\":\"success\",\"action\":\"config_updated\"}");
+
+            // STEP 3: Publish response over MQTT
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            snprintf(publishTopic, sizeof(publishTopic), "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish message, return code %d\n", rc);
+            } else {
+                printf("Published JSON response to topic: %s\n", publishTopic);
+            }
+
+            // STEP 4: Restart MQTT using shell script
+            int ret = system("/etc/jffs2/ambicam/ambicam.sh restart_mqtt");
+            if (ret != 0) {
+                printf("Failed to restart MQTT via shell script, exit code %d\n", ret);
+            } else {
+                printf("MQTT restarted using ambicam.sh script\n");
+            }
+
+            break;
+        }
+        case 63: {
+            // Validate payload
+            if (message == NULL || message->payload == NULL || message->payloadlen <= 0) {
+                printf("Invalid payload for case 63\n");
+                break;
+            }
+
+            // Parse JSON payload
+            cJSON *root = cJSON_Parse((char *)message->payload);
+            if (!root) {
+                printf("Failed to parse JSON payload\n");
+                break;
+            }
+
+            cJSON *nameNode = cJSON_GetObjectItem(root, "Name");
+            cJSON *dataNode = cJSON_GetObjectItem(root, "Data");
+
+            if (!cJSON_IsString(nameNode) || !cJSON_IsString(dataNode)) {
+                printf("Invalid JSON format: 'Name' or 'Data' missing or not string\n");
+                cJSON_Delete(root);
+                break;
+            }
+
+            const char *targetPath = NULL;
+
+            if (strcmp(nameNode->valuestring, "Https.ca") == 0) {
+                targetPath = CA_CERT;
+            } else if (strcmp(nameNode->valuestring, "client.crt") == 0) {
+                targetPath = CLIENT_CERT;
+            } else if (strcmp(nameNode->valuestring, "client.key") == 0) {
+                targetPath = CLIENT_KEY;
+            } else {
+                printf("Unknown certificate name: %s\n", nameNode->valuestring);
+                cJSON_Delete(root);
+                break;
+            }
+
+            // Write the certificate/key data to the appropriate file
+            FILE *fp = fopen(targetPath, "w");
+            if (fp == NULL) {
+                perror("Error opening file for writing");
+                cJSON_Delete(root);
+                break;
+            }
+
+            size_t written = fwrite(dataNode->valuestring, 1, strlen(dataNode->valuestring), fp);
+            fclose(fp);
+
+            if (written != strlen(dataNode->valuestring)) {
+                printf("Failed to write full payload to file (written %zu bytes)\n", written);
+                cJSON_Delete(root);
+                break;
+            }
+
+            printf("File '%s' updated successfully.\n", targetPath);
+
+            // Prepare and publish success response
+            memset(response, 0, sizeof(response));
+            snprintf(response, sizeof(response) - 1, "{\"status\":\"success\",\"file\":\"%s\"}", nameNode->valuestring);
+
+            MQTTClient_message pubmsg = MQTTClient_message_initializer;
+            pubmsg.payload = response;
+            pubmsg.payloadlen = (int)strlen(response);
+            pubmsg.qos = 0;
+            pubmsg.retained = 0;
+
+            snprintf(publishTopic, sizeof(publishTopic), "%s%d", MQTT_TOPIC_SEND, atoi(caseValue));
+
+            int rc = MQTTClient_publishMessage(client, publishTopic, &pubmsg, NULL);
+            if (rc != MQTTCLIENT_SUCCESS) {
+                printf("Failed to publish response, return code %d\n", rc);
+            } else {
+                printf("Published success response to topic: %s\n", publishTopic);
+            }
+
+            cJSON_Delete(root);
+            break;
+        }
+        case 64: {
             printf("Handling case 60: Uploading firmware via socket\n");
         
             char* url = (char *)message->payload;
@@ -2891,6 +3072,11 @@ int main() {
     snprintf(MQTT_TOPIC_RECEIVE, sizeof(MQTT_TOPIC_RECEIVE), "torque/rx/%s/", NK_SNnumber);
     snprintf(MQTT_TOPIC_SEND, sizeof(MQTT_TOPIC_SEND), "torque/tx/%s/", NK_SNnumber);
 
+    if (load_mqtt_config(STREM_CONFIG) != 0) {
+        printf("Failed to load MQTT config. Exiting.\n");
+        return EXIT_FAILURE;
+    }
+
     MQTTClient_create(&client, MQTT_HOST, MQTT_CLIENT_ID, MQTTCLIENT_PERSISTENCE_NONE, NULL);
     conn_opts.username = USERNAME;
     conn_opts.password = PASSWORD;
@@ -2907,6 +3093,14 @@ int main() {
     char subscribeTopic[256];
     sprintf(subscribeTopic, "%s#", MQTT_TOPIC_RECEIVE);
     MQTTClient_subscribe(client, subscribeTopic, 0);
+
+    //Subscribe to common/global topic
+    const char *global_topic = "torque/rx/all/#";
+    if (MQTTClient_subscribe(client, global_topic, QOS) != MQTTCLIENT_SUCCESS) {
+        printf("Failed to subscribe to global topic: %s\n", global_topic);
+    } else {
+        printf("Subscribed to global topic: %s\n", global_topic);
+    }
 
     char payload[] = "1"; 
     MQTTClient_message pubmsg = MQTTClient_message_initializer;
